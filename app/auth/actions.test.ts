@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 const { oauth, signOut, redirect } = vi.hoisted(() => ({
   oauth: vi.fn(), signOut: vi.fn(),
   redirect: vi.fn((url: string) => { throw new Error(`redirect:${url}`); }),
@@ -9,6 +9,7 @@ vi.mock("next/headers", () => ({ headers: async () => new Headers({ origin: head
 vi.mock("next/navigation", () => ({ redirect }));
 vi.mock("../../lib/supabase/server", () => ({ createClient: async () => ({ auth: { signInWithOAuth: oauth, signOut } }) }));
 import { signInWithGoogle } from "./actions";
+afterEach(() => vi.unstubAllEnvs());
 
 describe("Google OAuth", () => {
   it("uses exactly the application callback on the current deployment origin", async () => {
@@ -27,11 +28,20 @@ describe("Google OAuth", () => {
     expect(oauth).not.toHaveBeenCalled();
     headerMocks.origin = "https://coms-6998-theta.vercel.app";
   });
-  it("keeps localhost sign-in and its verifier on localhost", async () => {
+  it("keeps development localhost sign-in and its verifier on localhost", async () => {
+    vi.stubEnv("NODE_ENV", "development");
     headerMocks.origin = "http://localhost:3000";
     oauth.mockResolvedValueOnce({ data: { url: "https://accounts.google.com/login" }, error: null });
     await expect(signInWithGoogle()).rejects.toThrow("redirect:https://accounts.google.com/login");
     expect(oauth).toHaveBeenLastCalledWith({ provider: "google", options: { redirectTo: "http://localhost:3000/auth/callback" } });
     headerMocks.origin = "https://coms-6998-theta.vercel.app";
   });
+});
+it("keeps login and its verifier on the current immutable deployment", async () => {
+  vi.stubEnv("VERCEL_URL", "app-commit-team.vercel.app");
+  headerMocks.origin = "https://app-commit-team.vercel.app";
+  oauth.mockResolvedValueOnce({ data: { url: "https://accounts.google.com/login" }, error: null });
+  await expect(signInWithGoogle()).rejects.toThrow("redirect:https://accounts.google.com/login");
+  expect(oauth).toHaveBeenLastCalledWith({ provider: "google", options: { redirectTo: "https://app-commit-team.vercel.app/auth/callback" } });
+  headerMocks.origin = "https://coms-6998-theta.vercel.app";
 });

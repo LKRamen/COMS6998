@@ -3,16 +3,15 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "../../lib/supabase/server";
+import { resolveOAuthOrigin } from "../../lib/oauth-origin";
 
 export async function signInWithGoogle() {
-  const origin = (await headers()).get("origin");
-  if (!origin) redirect("/login?error=signin");
-  // Keep the PKCE verifier and provider return on the registered production host.
-  // Deployment-specific hosts may not be in Supabase's redirect allow list.
+  const requestOrigin = (await headers()).get("origin");
+  if (!requestOrigin) redirect("/login?error=signin");
   const productionOrigin = "https://coms-6998-theta.vercel.app";
-  if (new URL(origin).hostname.endsWith(".vercel.app") && origin !== productionOrigin) {
-    redirect(`${productionOrigin}/login`);
-  }
+  const origin = resolveOAuthOrigin(requestOrigin, productionOrigin, process.env.VERCEL_URL, process.env.NODE_ENV === "development");
+  // Keep the verifier cookie and callback on this exact, trusted deployment.
+  if (!origin) redirect(`${productionOrigin}/login`);
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: "google",
