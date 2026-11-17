@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from "react";
 import { animate, motion, useMotionValue, useReducedMotion, useTransform } from "motion/react";
+import { ArrowLeft } from "@phosphor-icons/react/dist/csr/ArrowLeft";
 import { ArrowRight } from "@phosphor-icons/react/dist/csr/ArrowRight";
 import { ArrowUpRight } from "@phosphor-icons/react/dist/csr/ArrowUpRight";
 import { X } from "@phosphor-icons/react/dist/csr/X";
@@ -102,15 +103,21 @@ export default function SwipeDeck({ initialPosts, signedIn, preview = false }: {
  }, [rate, preview]);
  function previewNext() { if (!busy.current) setQueue(items => items.length > 1 ? [...items.slice(1), items[0]] : items); }
  return <div className={`swipe-experience${preview ? " is-preview" : ""}`}>
-  <div className="deck-topline"><span><span className="live-dot"/> {preview ? "FROM THE COMMUNITY" : "FRESH FROM THE COMMUNITY"}</span><span>{preview ? "REAL MEMES. REAL PEOPLE." : `${rated} rated this session`}</span></div>
+  <div className="deck-feedback" aria-live="polite">{authNeeded && <div className="auth-nudge"><p>Your taste deserves a vote.</p><Link className="button" href="/login">Sign in to vote <ArrowRight size={16}/></Link><button aria-label="Dismiss sign-in message" className="icon-button" onClick={() => setAuthNeeded(false)}><X size={17}/></button></div>}{error && <p className="form-message" role="alert">{error}</p>}{!current && hasMore && !loading && <button className="secondary-button" onClick={() => { setError(""); void fetchMore(); }}><ArrowClockwise size={17}/>Try loading more</button>}{rated > 0 && <span className="sr-only" role="status">Vote saved. {rated} memes rated.</span>}</div>
+  {preview ? <div className="deck-topline"><span><span className="live-dot"/> FROM THE COMMUNITY</span><span>REAL MEMES. REAL PEOPLE.</span></div> : <>
+   <div className="swipe-guide" aria-label="Swipe left to dislike, swipe right to like">
+    <span className="swipe-guide-dislike"><ArrowLeft size={20} aria-hidden="true"/><X size={20} weight="bold" aria-hidden="true"/><span>Swipe left <strong>Dislike</strong></span></span>
+    <span className="swipe-guide-like"><span>Swipe right <strong>Like</strong></span><Heart size={20} weight="fill" aria-hidden="true"/><ArrowRight size={20} aria-hidden="true"/></span>
+   </div>
+   <span className="sr-only" role="status">{rated} rated this session</span>
+  </>}
   <div className="deck-stage">
    {current ? queue.slice(0, 2).map((post, index) => <SwipeCard key={post.id} ref={index === 0 ? activeCard : undefined} post={post} active={index === 0} pending={pending} onRate={value => void rate(value)}/>) : <section className="deck-empty"><span className="empty-symbol"><Sparkle size={40}/></span><h2>{pending ? "Saving your vote…" : loading ? "Finding your next meme…" : "You’re all caught up."}</h2><p>{pending || loading ? "Hang tight for a moment." : "The internet can wait. Make something funny, or revisit the community’s favorites."}</p><Link className="button" href={signedIn ? "/create" : "/login"}>Create a meme <ArrowUpRight size={17}/></Link><Link href="/explore" className="subtle-link">Explore the gallery</Link></section>}
   </div>
-  {current && <><div className="swipe-actions"><div><button className="swipe-vote down" onClick={() => void rate(-1)} disabled={pending} aria-label="Downvote meme"><X size={29} weight="bold"/></button><span>Not it <kbd>←</kbd></span></div>
-   {preview ? <button className="preview-next" onClick={previewNext}>Next preview <ArrowRight size={16}/></button> : <p>Swipe your honest opinion.</p>}
-   <div><button className="swipe-vote up" onClick={() => void rate(1)} disabled={pending} aria-label="Upvote meme"><Heart size={29} weight="fill"/></button><span>It hits <kbd>→</kbd></span></div></div>
-   <p className="deck-help">{pending ? "Saving your vote…" : signedIn ? "Drag a card, tap a button, or use your arrow keys." : "Browse freely. Sign in when you’re ready to vote."}</p></>}
-  <div className="deck-feedback" aria-live="polite">{authNeeded && <div className="auth-nudge"><p>Your taste deserves a vote.</p><Link className="button" href="/login">Sign in to vote <ArrowRight size={16}/></Link><button aria-label="Dismiss sign-in message" className="icon-button" onClick={() => setAuthNeeded(false)}><X size={17}/></button></div>}{error && <p className="form-message" role="alert">{error}</p>}{!current && hasMore && !loading && <button className="secondary-button" onClick={() => { setError(""); void fetchMore(); }}><ArrowClockwise size={17}/>Try loading more</button>}{rated > 0 && <span className="sr-only" role="status">Vote saved. {rated} memes rated.</span>}</div>
-  {!preview && <Link className="deck-explore-link" href="/explore" prefetch={false}>More of a browser? Explore the gallery <ArrowRight size={15}/></Link>}
+  {current && <><div className="swipe-actions"><div><button className="swipe-vote down" onClick={() => void rate(-1)} disabled={pending} aria-label="Downvote meme"><X size={29} weight="bold"/></button><span>Dislike <kbd>←</kbd></span></div>
+   {preview ? <button className="preview-next" onClick={previewNext}>Next preview <ArrowRight size={16}/></button> : null}
+   <div><button className="swipe-vote up" onClick={() => void rate(1)} disabled={pending} aria-label="Upvote meme"><Heart size={29} weight="fill"/></button><span>Like <kbd>→</kbd></span></div></div>
+   <p className={preview || pending || !signedIn ? "deck-help" : "sr-only"}>{pending ? "Saving your vote…" : signedIn ? "Drag a card, tap a button, or use your arrow keys." : "Browse freely. Sign in when you’re ready to vote."}</p></>}
+  {!preview && <Link className="deck-explore-link" href="/explore" prefetch={false}>Explore memes <ArrowRight size={15}/></Link>}
  </div>;
 }
