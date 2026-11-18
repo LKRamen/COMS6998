@@ -1,6 +1,6 @@
 "use client";
 import { useRef, useState } from "react";
-import Link from "next/link";
+import Link from "./sign-in-navigation";
 import { ArrowUp } from "@phosphor-icons/react/dist/csr/ArrowUp";
 import { ArrowDown } from "@phosphor-icons/react/dist/csr/ArrowDown";
 import { voteMeme } from "../brainrot/actions";

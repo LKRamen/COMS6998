@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "./components/sign-in-navigation";
 import { redirect } from "next/navigation";
 import { ArrowUpRight } from "@phosphor-icons/react/dist/ssr/ArrowUpRight";
 import { Sparkle } from "@phosphor-icons/react/dist/ssr/Sparkle";
@@ -9,7 +9,8 @@ import { discover, type Meme } from "../lib/memes";
 import AppShell from "./components/app-shell";
 import SwipeDeck from "./components/swipe-deck";
 export const dynamic = "force-dynamic";
-export default async function Home() {
+export default async function Home({ searchParams = Promise.resolve({}) }: { searchParams?: Promise<{ signin?: string }> } = {}) {
+ const { signin } = await searchParams;
  let posts: Meme[] = [], failed = false, signedIn = false, profileComplete = false;
  try {
   const client = await createClient(); const { data: { user } } = await client.auth.getUser(); signedIn = Boolean(user);
@@ -17,7 +18,7 @@ export default async function Home() {
   else posts = await discover(client, { sort: "trending" });
  } catch { failed = true; }
  if (signedIn) redirect(profileComplete ? "/feed" : "/onboarding");
- return <AppShell signedIn={false}><main className="landing-page"><section className="landing-hero"><div className="landing-copy">
+ return <AppShell signedIn={false} autoSignIn={signin === "1"}><main className="landing-page"><section className="landing-hero"><div className="landing-copy">
   <h1>Your brain.<br/><span>Off duty.</span></h1>
   <div className="hero-actions"><Link href="/login" className="button">Create with AI <Sparkle size={20} weight="fill"/></Link><Link href="/feed" className="secondary-button">Start swiping <ArrowUpRight size={19}/></Link></div>
   <p className="hero-footnote">Your photos. Three AI takes. Zero comedy degree required.</p>

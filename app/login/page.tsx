@@ -14,9 +14,10 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
   redirect(complete ? "/feed" : "/onboarding");
  }
  const { error } = await searchParams;
+ if (!error) redirect("/?signin=1");
  return <AppShell signedIn={false}><main className={styles.handoff}>
-  {error ? <><h1>Sign-in wasn’t completed</h1><p role="alert">Please try again to sign in to Quip.</p></> : <h1 role="status">Opening Google sign-in…</h1>}
-  <SignInForm key={error ?? "start"} action={signInWithGoogle} autoStart={!error}/>
+  <h1>Sign-in wasn’t completed</h1><p role="alert">Please try again to sign in to Quip.</p>
+  <SignInForm key={error ?? "start"} action={signInWithGoogle} autoStart={false}/>
   <Link href="/">Back to Quip</Link>
  </main></AppShell>;
 }

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "../components/sign-in-navigation";
 import { createClient } from "../../lib/supabase/server";
 import { discover, type Meme, type DiscoverSort } from "../../lib/memes";
 import AppShell from "../components/app-shell";

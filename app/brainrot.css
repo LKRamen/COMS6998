@@ -54,4 +54,6 @@
  .feed-page .swipe-actions { gap: 72px; }
 }
 
-.feed-page .swipe-card-meta .share-control { margin-left: auto; }
+.swipe-card-meta > .creator-link { flex: 1; min-width: 0; }
+.swipe-card-tools { margin-left: auto; display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+.swipe-card-tools .style-tag { margin-left: 0; }

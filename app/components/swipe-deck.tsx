@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "./sign-in-navigation";
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from "react";
 import { animate, motion, useMotionValue, useReducedMotion, useTransform } from "motion/react";
 import { ArrowLeft } from "@phosphor-icons/react/dist/csr/ArrowLeft";
@@ -14,6 +14,7 @@ import { loadSwipeMemes, voteSwipeMeme } from "../brainrot/actions";
 import MemeMedia from "./meme-media";
 import CreatorLink from "./creator-link";
 import ShareButton from "./share-button";
+import PostMenu from "./post-menu";
 import { notifySwipeVoteSaved } from "./vote-navigation-refresh";
 
 type CardHandle = { exit: (direction: -1 | 1) => Promise<void>; reset: () => void };
@@ -27,9 +28,8 @@ const SwipeCard = forwardRef<CardHandle, { post: Meme; active: boolean; pending:
   onDragEnd={(_event, info) => { if (Math.abs(info.offset.x) > 100) onRate(info.offset.x > 0 ? 1 : -1); else reset(); }}>
   <div className="swipe-card-image"><MemeMedia src={`${post.photo_url}?source=1`} caption={post.text} eager fetchPriority={active ? "high" : "low"}/>
    <motion.div className="reaction-stamp positive" style={{ opacity: positive }}>IT HITS</motion.div><motion.div className="reaction-stamp negative" style={{ opacity: negative }}>NOT IT</motion.div>
-   <Link className="meme-detail-shortcut" aria-label="Open meme details" href={`/meme/${post.id}`} onPointerDown={event => event.stopPropagation()}><ArrowUpRight size={20}/></Link>
   </div>
-  <div className="swipe-card-meta" onPointerDown={event => event.stopPropagation()}><CreatorLink username={post.username} name={post.author_name} avatar={post.avatar_path}/><span className="style-tag"><Sparkle size={12}/>{post.style}</span><ShareButton path={`/meme/${post.id}`}/></div>
+  <div className="swipe-card-meta" onPointerDown={event => event.stopPropagation()}><CreatorLink username={post.username} name={post.author_name} avatar={post.avatar_path}/><div className="swipe-card-tools"><span className="style-tag"><Sparkle size={12}/>{post.style}</span><ShareButton path={`/meme/${post.id}`}/><PostMenu postId={post.id} username={post.username}/></div></div>
  </motion.article>;
 });
 

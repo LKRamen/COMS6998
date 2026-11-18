@@ -1,0 +1,4 @@
+.spinner { display: inline-block; flex-shrink: 0; width: 14px; height: 14px; margin-inline-start: 6px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: sign-in-spin .7s linear infinite; }
+.notice { position: fixed; z-index: 100; top: 16px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; max-width: calc(100% - 32px); padding: 14px 20px; border: 1px solid #49515e; border-radius: 12px; background: #202126; color: #f6f3ef; font-size: 14px; box-shadow: 0 8px 32px #0005; }
+@keyframes sign-in-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
