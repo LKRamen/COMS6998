@@ -1,0 +1,12 @@
+.picker { border: 0; padding: 0; margin: 0; min-width: 0; }
+.picker legend { margin-bottom: 14px; font-weight: 600; }
+.preview { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; color: var(--muted); font-size: 14px; }
+.preview img, .option img { border-radius: 50%; object-fit: cover; flex-shrink: 0; }
+.choices { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 22px; }
+.picker .option { position: relative; display: flex; align-items: center; gap: 6px; padding: 8px; border: 2px solid transparent; border-radius: 14px; cursor: pointer; font-size: 12px; transition: background 120ms, border-color 120ms; }
+.option input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.option:has(input:checked) { border-color: #85b8ff; background: #85b8ff18; }
+.option:has(input:focus-visible) { outline: 2px solid #85b8ff; outline-offset: 3px; }
+.option:hover { background: #ffffff12; }
+.option:active { background: #ffffff22; }
+@media (prefers-reduced-motion: reduce) { .option { transition: none; } }
