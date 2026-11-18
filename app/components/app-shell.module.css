@@ -30,3 +30,7 @@ nav.desktopNav a {
     white-space: nowrap;
   }
 }
+
+footer.footer {
+  justify-content: flex-end;
+}

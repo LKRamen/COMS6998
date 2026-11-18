@@ -1,0 +1,58 @@
+/* Shared feedback for every native or semantic clickable control in Quip. */
+.brainrot-app :is(a[href], button, [role="button"], summary, input[type="submit"], input[type="button"], input[type="reset"]) {
+  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease,
+    box-shadow 120ms ease, filter 120ms ease, scale 120ms ease, transform 120ms ease;
+  -webkit-tap-highlight-color: rgb(134 185 255 / 20%);
+}
+.brainrot-app :is(a[href], button, [role="button"], summary, input[type="submit"], input[type="button"], input[type="reset"]):not(:disabled):not([aria-disabled="true"]) {
+  cursor: pointer;
+}
+/* Hover feedback is only enabled on devices with a real hover pointer. */
+@media (hover: hover) and (pointer: fine) {
+  .brainrot-app :is(a[href], button, [role="button"], summary, input[type="submit"], input[type="button"], input[type="reset"]):not(:disabled):not([aria-disabled="true"]):hover {
+    filter: brightness(1.18);
+  }
+  .brainrot-app :is(a, button, input).button:not(:disabled):not([aria-disabled="true"]):hover {
+    background-color: var(--accent);
+    filter: brightness(.9);
+  }
+  .brainrot-app :is(.icon-button, .account-link-button, .secondary-button, .style-options button, .meme-choice, .search-form button, .desktop-nav a, .segmented-tabs a):not(:disabled):not([aria-disabled="true"]):hover {
+    box-shadow: inset 0 0 0 999px rgb(255 255 255 / 6%);
+    border-color: var(--accent);
+  }
+  .brainrot-app :is(.text-button, .create-link, .creator-link, .back-link, .subtle-link, .preview-next, summary):not(:disabled):not([aria-disabled="true"]):hover {
+    color: var(--accent);
+  }
+}
+.brainrot-app :is(a[href], button, [role="button"], summary, input[type="submit"], input[type="button"], input[type="reset"]):not(:disabled):not([aria-disabled="true"]):active {
+  filter: brightness(.85);
+  scale: .97;
+}
+.brainrot-app :is(a[href], button, [role="button"], summary, input, select, textarea):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+.brainrot-app :is(button, input, [role="button"], a):is(:disabled, [aria-disabled="true"]) {
+  cursor: not-allowed;
+  transition: none;
+  filter: none;
+  scale: 1;
+  transform: none;
+  box-shadow: none;
+}
+.brainrot-app input[type="file"]::file-selector-button {
+  cursor: pointer;
+  transition: filter 120ms ease, background-color 120ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .brainrot-app input[type="file"]:not(:disabled)::file-selector-button:hover { filter: brightness(.85); }
+  .brainrot-app input:is([type="checkbox"], [type="radio"]):not(:disabled):hover { outline: 2px solid var(--accent); outline-offset: 2px; }
+}
+.brainrot-app input[type="file"]:disabled::file-selector-button { cursor: not-allowed; }
+@media (prefers-reduced-motion: reduce) {
+  .brainrot-app :is(a[href], button, [role="button"], summary, input) { transition: none; }
+  .brainrot-app :is(a[href], button, [role="button"], summary, input):not(:disabled):not([aria-disabled="true"]):is(:hover, :active) {
+    scale: 1;
+    transform: none;
+  }
+}

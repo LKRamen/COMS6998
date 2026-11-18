@@ -3,6 +3,7 @@ import { Suspense } from "react";
 
 import "./globals.css";
 import "./brainrot.css";
+import "./interactions.css";
 import VoteNavigationRefresh from "./components/vote-navigation-refresh";
 
 export const metadata: Metadata = {
