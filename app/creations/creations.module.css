@@ -42,3 +42,6 @@
 .footer :global(.text-button) { font-size: 11px; }
 @media (max-width: 1000px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 600px) { .heading { align-items: flex-start; flex-direction: column; padding: 30px 0 26px; gap: 22px; } .heading h1 { font-size: 46px; } .toolbar { align-items: flex-start; flex-direction: column; gap: 12px; margin-bottom: 22px; } .filters { width: 100%; gap: 3px; } .filters a { padding: 10px 12px; } .grid { grid-template-columns: minmax(0, 1fr); gap: 20px; } .preview { height: 300px; } .empty h2 { font-size: 26px; } .footer { align-items: flex-start; flex-direction: column; } }
+
+.iconActions { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.iconActions > a { width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--line); border-radius: 8px; }

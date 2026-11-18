@@ -1,4 +1,4 @@
-.footer { margin-top: 48px; padding-top: 28px; border-top: 1px solid var(--line); }
+.footer { margin-left: auto; }
 .danger { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 44px; padding: 12px 20px; border: 1px solid #b44c60; border-radius: 10px; background: #922f42; color: #fff4f4; font-size: 14px; font-weight: 600; }
 .danger:not(:disabled):hover { background: #792437; }
 .dialog { width: min(440px, calc(100% - 32px)); max-height: calc(100dvh - 48px); margin: auto; padding: 28px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); color: var(--ink); }

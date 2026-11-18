@@ -7,6 +7,20 @@
 .brainrot-app :is(a[href], button, [role="button"], summary, input[type="submit"], input[type="button"], input[type="reset"]):not(:disabled):not([aria-disabled="true"]) {
   cursor: pointer;
 }
+.brainrot-app .create-link {
+  padding: 10px 16px;
+  border-radius: 8px;
+}
+.brainrot-app .settings-aside nav {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+}
+.brainrot-app .settings-aside nav a {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 16px;
+  border-radius: 8px;
+}
 /* Hover feedback is only enabled on devices with a real hover pointer. */
 @media (hover: hover) and (pointer: fine) {
   .brainrot-app :is(a[href], button, [role="button"], summary, input[type="submit"], input[type="button"], input[type="reset"]):not(:disabled):not([aria-disabled="true"]):hover {
@@ -16,11 +30,14 @@
     background-color: var(--accent);
     filter: brightness(.9);
   }
-  .brainrot-app :is(.icon-button, .account-link-button, .secondary-button, .style-options button, .meme-choice, .search-form button, .desktop-nav a, .segmented-tabs a):not(:disabled):not([aria-disabled="true"]):hover {
+  .brainrot-app :is(.icon-button, .account-link-button, .secondary-button, .style-options button, .meme-choice, .search-form button, .desktop-nav a, .settings-aside nav a, .create-link, .segmented-tabs a):not(:disabled):not([aria-disabled="true"]):hover {
     box-shadow: inset 0 0 0 999px rgb(255 255 255 / 6%);
     border-color: var(--accent);
   }
-  .brainrot-app :is(.text-button, .create-link, .creator-link, .back-link, .subtle-link, .preview-next, summary):not(:disabled):not([aria-disabled="true"]):hover {
+  .brainrot-app :is(.create-link, .settings-aside nav a):not(:disabled):not([aria-disabled="true"]):hover {
+    color: var(--ink);
+  }
+  .brainrot-app :is(.text-button, .creator-link, .back-link, .subtle-link, .preview-next, summary):not(:disabled):not([aria-disabled="true"]):hover {
     color: var(--accent);
   }
 }

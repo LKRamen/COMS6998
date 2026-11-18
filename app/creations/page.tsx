@@ -1,6 +1,8 @@
 /* eslint-disable @next/next/no-img-element -- Private signed draft images must not enter shared image caches. */
 import Link from "next/link";
 import { ArrowUpRight } from "@phosphor-icons/react/dist/ssr/ArrowUpRight";
+import { PencilSimple } from "@phosphor-icons/react/dist/ssr/PencilSimple";
+import { ArrowSquareOut } from "@phosphor-icons/react/dist/ssr/ArrowSquareOut";
 import { Plus } from "@phosphor-icons/react/dist/ssr/Plus";
 import { Stack } from "@phosphor-icons/react/dist/ssr/Stack";
 import { requireCompleteProfile } from "../../lib/auth";
@@ -35,8 +37,7 @@ export default async function Creations({ searchParams }: { searchParams: Promis
       <span className={`${styles.badge} ${draft ? styles.draft : styles.published}`}><span/>{draft ? "Private draft" : "Published"}</span>
      </Link>
      <div className={styles.cardBody}><div className={styles.meta}><time dateTime={draft ? row.created_at : row.published_at || row.created_at}>{date}</time></div><h2>{title}</h2>
-      <Link className={styles.primaryLink} href={destination}>{draft ? "Continue draft" : "View public post"}<ArrowUpRight size={16}/></Link>
-      <div className={styles.cardFooter}>{!draft && <Link href={`/creations/${row.id}`}>Private history</Link>}<CreationControls id={row.id}/></div>
+      <div className={styles.cardFooter}>{!draft && <Link href={`/creations/${row.id}`}>Private history</Link>}<div className={styles.iconActions}><Link className="icon-button" href={destination} aria-label={draft ? "Continue draft" : "View public post"} title={draft ? "Edit draft" : "View public post"}>{draft ? <PencilSimple size={20} aria-hidden="true"/> : <ArrowSquareOut size={20} aria-hidden="true"/>}</Link><CreationControls id={row.id}/></div></div>
      </div>
     </article>;
    })}</section>}

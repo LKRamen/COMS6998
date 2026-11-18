@@ -4,7 +4,7 @@ import { forwardRef, useCallback, useEffect, useImperativeHandle, useLayoutEffec
 import { animate, motion, useMotionValue, useReducedMotion, useTransform } from "motion/react";
 import { ArrowLeft } from "@phosphor-icons/react/dist/csr/ArrowLeft";
 import { ArrowRight } from "@phosphor-icons/react/dist/csr/ArrowRight";
-import { ArrowUpRight } from "@phosphor-icons/react/dist/csr/ArrowUpRight";
+import { Plus } from "@phosphor-icons/react/dist/csr/Plus";
 import { X } from "@phosphor-icons/react/dist/csr/X";
 import { Heart } from "@phosphor-icons/react/dist/csr/Heart";
 import { ArrowClockwise } from "@phosphor-icons/react/dist/csr/ArrowClockwise";
@@ -112,7 +112,7 @@ export default function SwipeDeck({ initialPosts, signedIn, preview = false }: {
    <span className="sr-only" role="status">{rated} rated this session</span>
   </>}
   <div className="deck-stage">
-   {current ? queue.slice(0, 2).map((post, index) => <SwipeCard key={post.id} ref={index === 0 ? activeCard : undefined} post={post} active={index === 0} pending={pending} onRate={value => void rate(value)}/>) : <section className="deck-empty"><span className="empty-symbol"><Sparkle size={40}/></span><h2>{pending ? "Saving your vote…" : loading ? "Finding your next meme…" : "You’re all caught up."}</h2><p>{pending || loading ? "Hang tight for a moment." : "The internet can wait. Make something funny, or revisit the community’s favorites."}</p><Link className="button" href={signedIn ? "/create" : "/login"}>Create a meme <ArrowUpRight size={17}/></Link><Link href="/explore" className="subtle-link">Explore the gallery</Link></section>}
+   {current ? queue.slice(0, 2).map((post, index) => <SwipeCard key={post.id} ref={index === 0 ? activeCard : undefined} post={post} active={index === 0} pending={pending} onRate={value => void rate(value)}/>) : <section className="deck-empty"><span className="empty-symbol"><Sparkle size={40}/></span><h2>{pending ? "Saving your vote…" : loading ? "Finding your next meme…" : "You’re all caught up."}</h2><p>{pending || loading ? "Hang tight for a moment." : "The internet can wait. Make something funny, or revisit the community’s favorites."}</p><Link className="button" href={signedIn ? "/create" : "/login"}>Create a meme <Plus size={20} weight="bold" aria-hidden="true"/></Link></section>}
   </div>
   {current && <><div className="swipe-actions"><div><button className="swipe-vote down" onClick={() => void rate(-1)} disabled={pending} aria-label="Downvote meme"><X size={29} weight="bold"/></button><span>Dislike <kbd>←</kbd></span></div>
    {preview ? <button className="preview-next" onClick={previewNext}>Next preview <ArrowRight size={16}/></button> : null}

@@ -54,14 +54,15 @@ footer.footer {
   inset: -60px;
   background: url("/topography.svg") repeat;
   background-size: 1400px 875px;
-  animation: contour-drift 18s ease-in-out infinite alternate;
+  animation: contour-drift 350s linear infinite;
 }
 
 @keyframes contour-drift {
-  from { transform: translate3d(-32px, -20px, 0); }
-  to { transform: translate3d(32px, 20px, 0); }
+  /* One full tile makes the loop reset visually identical to its start. */
+  from { background-position: 0 0; }
+  to { background-position: 1400px 875px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .topography::before { animation: none; transform: none; }
+  .topography::before { animation: none; }
 }
