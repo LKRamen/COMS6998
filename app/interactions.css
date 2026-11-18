@@ -56,3 +56,20 @@
     transform: none;
   }
 }
+.brainrot-app .search-form:focus-within {
+  border-color: var(--accent);
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.brainrot-app .search-form input:focus-visible,
+.brainrot-app .search-form button:focus-visible {
+  outline: none;
+}
+
+.brainrot-app .search-form button:focus-visible {
+  color: var(--accent);
+  background: var(--selection-bg);
+  border-radius: 6px;
+}
+

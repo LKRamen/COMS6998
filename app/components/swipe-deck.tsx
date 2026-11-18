@@ -104,7 +104,7 @@ export default function SwipeDeck({ initialPosts, signedIn, preview = false }: {
  function previewNext() { if (!busy.current) setQueue(items => items.length > 1 ? [...items.slice(1), items[0]] : items); }
  return <div className={`swipe-experience${preview ? " is-preview" : ""}`}>
   <div className="deck-feedback" aria-live="polite">{authNeeded && <div className="auth-nudge"><p>Sign in to save your votes.</p><div className="auth-nudge-actions"><Link className="button" href="/login">Sign in to vote <ArrowRight size={16}/></Link><button aria-label="Dismiss sign-in message" className="icon-button" onClick={() => setAuthNeeded(false)}><X size={17}/></button></div></div>}{error && <p className="form-message" role="alert">{error}</p>}{!current && hasMore && !loading && <button className="secondary-button" onClick={() => { setError(""); void fetchMore(); }}><ArrowClockwise size={17}/>Try loading more</button>}{rated > 0 && <span className="sr-only" role="status">Vote saved. {rated} memes rated.</span>}</div>
-  {preview ? <div className="deck-topline"><span><span className="live-dot"/> FROM THE COMMUNITY</span><span>REAL MEMES. REAL PEOPLE.</span></div> : <>
+  {preview ? <div className="deck-topline"><span>REAL MEMES. REAL PEOPLE.</span></div> : <>
    <div className="swipe-guide" aria-label="Swipe left to dislike, swipe right to like">
     <span className="swipe-guide-dislike"><ArrowLeft size={20} aria-hidden="true"/><X size={20} weight="bold" aria-hidden="true"/><span>Swipe left <strong>Dislike</strong></span></span>
     <span className="swipe-guide-like"><span>Swipe right <strong>Like</strong></span><Heart size={20} weight="fill" aria-hidden="true"/><ArrowRight size={20} aria-hidden="true"/></span>
