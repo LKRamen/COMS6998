@@ -36,3 +36,32 @@ footer.footer {
 }
 
 .accountAvatar.accountAvatar { padding: 4px; border-radius: 50%; width: 44px; height: 44px; }
+.shell { position: relative; isolation: isolate; }
+
+.topography {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: .13;
+  mask-image: radial-gradient(ellipse at center, #0005 10%, #000 85%);
+}
+
+.topography::before {
+  content: "";
+  position: absolute;
+  inset: -60px;
+  background: url("/topography.svg") repeat;
+  background-size: 1400px 875px;
+  animation: contour-drift 60s ease-in-out infinite alternate;
+}
+
+@keyframes contour-drift {
+  from { transform: translate3d(-14px, -9px, 0) rotate(-.3deg) scale(1.02); }
+  to { transform: translate3d(18px, 12px, 0) rotate(.3deg) scale(1.045); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .topography::before { animation: none; transform: none; }
+}
