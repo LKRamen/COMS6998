@@ -39,7 +39,7 @@ footer.footer {
 .shell { position: relative; isolation: isolate; }
 
 .topography {
-  position: fixed;
+  position: absolute;
   inset: 0;
   z-index: -1;
   overflow: hidden;
@@ -54,12 +54,12 @@ footer.footer {
   inset: -60px;
   background: url("/topography.svg") repeat;
   background-size: 1400px 875px;
-  animation: contour-drift 60s ease-in-out infinite alternate;
+  animation: contour-drift 18s ease-in-out infinite alternate;
 }
 
 @keyframes contour-drift {
-  from { transform: translate3d(-14px, -9px, 0) rotate(-.3deg) scale(1.02); }
-  to { transform: translate3d(18px, 12px, 0) rotate(.3deg) scale(1.045); }
+  from { transform: translate3d(-32px, -20px, 0); }
+  to { transform: translate3d(32px, 20px, 0); }
 }
 
 @media (prefers-reduced-motion: reduce) {
