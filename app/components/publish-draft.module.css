@@ -1,0 +1,5 @@
+.control { min-width: 0; flex: 1 1 150px; }
+.control .publish { min-height: 44px; padding: 10px 14px; gap: 8px; font-size: 12px; border-radius: 8px; }
+.hint, .error { font-size: 12px; line-height: 1.5; margin: 8px 0 0; overflow-wrap: anywhere; }
+.hint { color: var(--muted); }
+.error { color: #f5d889; }

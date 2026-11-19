@@ -5,6 +5,7 @@ vi.mock("../../lib/auth", () => ({ requireCompleteProfile: auth }));
 vi.mock("../../lib/captions", () => ({ getCreations: creations, hasPendingPhotoCleanup: pendingCleanup }));
 vi.mock("../components/app-shell", () => ({ default: ({ children }: { children: React.ReactNode }) => <div>{children}</div> }));
 vi.mock("../components/creation-controls", () => ({ default: ({ id }: { id?: string }) => <button>{id ? "Delete controls" : "Retry pending photo cleanup"}</button> }));
+vi.mock("../components/publish-draft", () => ({ default: () => <button>Publish meme</button> }));
 import Creations from "./page";
 const rows = [
  { id: "draft", status: "draft", caption: "The draft caption", photo_url: "/draft.jpg", created_at: "2026-10-15T12:00:00Z", style: "Brainrot" },
@@ -13,6 +14,7 @@ const rows = [
 beforeEach(() => { cleanup(); vi.clearAllMocks(); auth.mockResolvedValue({ supabase: "session", user: { id: "owner" } }); creations.mockResolvedValue(rows); pendingCleanup.mockResolvedValue(false); });
 it("shows accurate totals and filters drafts without losing the published count", async () => {
  render(await Creations({ searchParams: Promise.resolve({ status: "draft" }) }));
+ expect(screen.getByRole("button", { name: "Publish meme" })).toBeInTheDocument();
  expect(creations).toHaveBeenCalledWith("session", "owner");
  expect(screen.getByRole("link", { name: "All 2" })).toBeInTheDocument();
  expect(screen.getByRole("link", { name: "Drafts 1" })).toHaveAttribute("aria-current", "page");
@@ -25,6 +27,7 @@ it("links published posts and private history and does not duplicate baked-in ca
  render(await Creations({ searchParams: Promise.resolve({ status: "published" }) }));
  expect(screen.getByRole("link", { name: /View public post/ })).toHaveAttribute("href", "/meme/published");
  expect(screen.getByRole("link", { name: /Private history/ })).toHaveAttribute("href", "/creations/published");
+ expect(screen.queryByRole("button", { name: "Publish meme" })).not.toBeInTheDocument();
  expect(document.querySelector(".meme-overlay-caption")).toBeNull();
 });
 it("offers existing drafts when there are no published posts", async () => {
