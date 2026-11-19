@@ -3,7 +3,7 @@ import { logGenerationDiagnostic, requestFailure } from "./generation-diagnostic
 import { validateCaptions } from "../caption-input";
 import { GenerationError } from "../generation-error";
 export function generationSettings(model: string) {
- return { temperature: 0.9, maxOutputTokens: 4096, responseMimeType: "application/json", ...(model.startsWith("gemini-3") ? { thinkingConfig: { thinkingLevel: "low" } } : {}) };
+ return { ...(model.startsWith("gemini-3") || model.startsWith("gemini-4") ? {} : { temperature: 0.9 }), maxOutputTokens: 4096, responseMimeType: "application/json", ...(model.startsWith("gemini-3") ? { thinkingConfig: { thinkingLevel: "low" } } : {}) };
 }
 export function geminiConfig() {
  const key = process.env.GEMINI_API_KEY?.trim(); const model = process.env.GEMINI_MODEL?.trim();
@@ -29,7 +29,7 @@ export async function generateCaptions(input: { image: Buffer; systemPrompt: str
    if (![500, 502, 503, 504].includes(response.status) || attempt === 2) break;
    await response.body?.cancel();
    phase = "backoff";
-   await backoff((attempt + 1) * 1000, signal);
+   await backoff(retryDelay(attempt, response.headers.get("retry-after")), signal);
   }
  } catch (error) { log({ event: "request_failed", phase, attemptMs: Date.now() - attemptStarted, ...requestFailure(error, signal) }); throw new GenerationError("The AI request timed out or could not connect. Your draft is saved; try again."); }
  if (response.status === 429) throw new GenerationError("The AI provider is temporarily at its limit. Please try again later.");
@@ -42,6 +42,15 @@ export async function generateCaptions(input: { image: Buffer; systemPrompt: str
  if (data.promptFeedback?.blockReason || !candidate || candidate.finishReason !== "STOP") throw new GenerationError("The AI could not generate captions for this request. Try another photo or context.");
  try { const captions = validateCaptions(JSON.parse(candidate.content.parts.map((part: { text?: string }) => part.text ?? "").join(""))); log({ event: "completed" }); return captions; }
  catch { throw new GenerationError("The AI did not return three valid, distinct captions. Please try again."); }
+}
+
+/** Exponential spacing with jitter; the shared deadline still bounds the entire request. */
+export function retryDelay(retryIndex: number, retryAfter: string | null): number {
+ const base = 3000 * 2 ** retryIndex;
+ const jittered = base + Math.floor(Math.random() * base * 0.5);
+ const seconds = retryAfter && /^\d+(\.\d+)?$/.test(retryAfter.trim()) ? Number(retryAfter) : NaN;
+ const requested = Number.isFinite(seconds) ? seconds * 1000 : retryAfter ? Date.parse(retryAfter) - Date.now() : 0;
+ return Math.min(45_000, Math.max(jittered, Number.isFinite(requested) ? requested : 0));
 }
 
 function backoff(milliseconds: number, signal: AbortSignal): Promise<void> {

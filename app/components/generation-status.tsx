@@ -29,10 +29,11 @@ export default function GenerationStatus() {
   <div role="status"><strong>{pending ? "Generating your captions" : succeeded ? "Your captions are ready." : "That generation needs another try."}</strong><span>{pending ? "Browse the feed. We’ll let you know when they’re ready." : succeeded ? "Choose your favorite and make it a meme." : job.error_message || "Your photo and draft are saved."}</span></div>
  </>;
  return <aside className={`generation-notice${isError ? " generation-notice-error" : ""}`} aria-label="Your caption generation">
-  {!pending ? <div className="generation-notice-content">{content}<Link className={`generation-notice-action generation-notice-button${isError ? " generation-notice-retry" : ""}`} href={`/creations/${job.moment_id}`} onClick={succeeded ? dismiss : undefined}>{succeeded ? "See captions" : "Retry in studio"}</Link></div> :
-   <Link className="generation-notice-link" href={pending ? "/feed" : `/creations/${job.moment_id}`} onClick={event => { if (pending && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && event.button === 0) dismiss(); }}>
-    {content}<span className="generation-notice-action">{pending ? "Go to Feed" : "See captions"}</span>
-   </Link>}
+  <div className="generation-notice-content">{content}
+   <Link className={`generation-notice-action generation-notice-button${isError ? " generation-notice-retry" : ""}`} href={pending ? "/feed" : `/creations/${job.moment_id}`} onClick={event => {
+    if (succeeded || (pending && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && event.button === 0)) dismiss();
+   }}>{pending ? "Go to Feed" : succeeded ? "See captions" : "Retry in studio"}</Link>
+  </div>
   {!pending && <button type="button" className="generation-notice-dismiss" aria-label="Dismiss generation notice" onClick={dismiss}><X size={20} aria-hidden="true"/></button>}
  </aside>;
 }

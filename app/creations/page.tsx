@@ -39,7 +39,7 @@ export default async function Creations({ searchParams }: { searchParams: Promis
       <span className={`${styles.badge} ${draft ? styles.draft : styles.published}`}><span/>{draft ? "Private draft" : "Published"}</span>
      </Link>
      <div className={styles.cardBody}><div className={styles.meta}><time dateTime={draft ? row.created_at : row.published_at || row.created_at}>{date}</time></div><h2>{title}</h2>
-      <div className={styles.cardFooter}>{draft && <PublishDraft id={row.id} captionId={row.selected_caption_id} caption={row.caption}/>} {!draft && <Link href={`/creations/${row.id}`}>Private history</Link>}<div className={styles.iconActions}><Link className="icon-button" href={destination} aria-label={draft ? "Continue draft" : "View public post"} title={draft ? "Edit draft" : "View public post"}>{draft ? <PencilSimple size={20} aria-hidden="true"/> : <ArrowSquareOut size={20} aria-hidden="true"/>}</Link><CreationControls id={row.id}/></div></div>
+      <div className={styles.cardFooter}>{draft && <PublishDraft id={row.id} captionId={row.selected_caption_id} caption={row.caption}/>}<div className={styles.iconActions}><Link className="icon-button" href={destination} aria-label={draft ? "Continue draft" : "View public post"} title={draft ? "Edit draft" : "View public post"}>{draft ? <PencilSimple size={20} aria-hidden="true"/> : <ArrowSquareOut size={20} aria-hidden="true"/>}</Link><CreationControls id={row.id}/></div></div>
      </div>
     </article>;
    })}</section>}

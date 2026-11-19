@@ -23,10 +23,10 @@ it("shows accurate totals and filters drafts without losing the published count"
  expect(screen.queryByRole("heading", { name: "The published caption" })).not.toBeInTheDocument();
  expect(screen.getByRole("link", { name: /Continue draft/ })).toHaveAttribute("href", "/creations/draft");
 });
-it("links published posts and private history and does not duplicate baked-in captions", async () => {
+it("links published posts without private history or duplicate baked-in captions", async () => {
  render(await Creations({ searchParams: Promise.resolve({ status: "published" }) }));
  expect(screen.getByRole("link", { name: /View public post/ })).toHaveAttribute("href", "/meme/published");
- expect(screen.getByRole("link", { name: /Private history/ })).toHaveAttribute("href", "/creations/published");
+ expect(screen.queryByRole("link", { name: /Private history/ })).not.toBeInTheDocument();
  expect(screen.queryByRole("button", { name: "Publish meme" })).not.toBeInTheDocument();
  expect(document.querySelector(".meme-overlay-caption")).toBeNull();
 });

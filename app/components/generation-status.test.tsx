@@ -94,3 +94,11 @@ it("dismisses the ready notification after opening captions, including after rem
  cleanup(); render(<GenerationStatus/>);
  expect(screen.getByRole("link", { name: "See captions" })).toBeInTheDocument();
 });
+
+it("only makes Go to Feed clickable while generating", () => {
+ render(<GenerationStatus/>);
+ expect(screen.getByRole("link", { name: "Go to Feed" })).toHaveAttribute("href", "/feed");
+ expect(screen.getByRole("status").closest("a")).toBeNull();
+ fireEvent.click(screen.getByRole("status"));
+ expect(screen.getByRole("status")).toBeInTheDocument();
+});
