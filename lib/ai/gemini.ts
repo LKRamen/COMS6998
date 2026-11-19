@@ -1,7 +1,7 @@
 import "server-only";
 import { logGenerationDiagnostic, requestFailure } from "./generation-diagnostics";
 import { validateCaptions } from "../caption-input";
-import { GenerationError } from "../generation-error";
+import { GenerationError, TransientGenerationError } from "../generation-error";
 export function generationSettings(model: string) {
  return { ...(model.startsWith("gemini-3") || model.startsWith("gemini-4") ? {} : { temperature: 0.9 }), maxOutputTokens: 4096, responseMimeType: "application/json", ...(model.startsWith("gemini-3") ? { thinkingConfig: { thinkingLevel: "low" } } : {}) };
 }
@@ -10,15 +10,16 @@ export function geminiConfig() {
  if (!key || !model || !/^[a-zA-Z0-9._-]+$/.test(model)) throw new GenerationError("Caption generation is not configured yet. Your saved drafts are safe.");
  return { key, model };
 }
-export async function generateCaptions(input: { image: Buffer; systemPrompt: string; userPrompt: string; jobId?: string }): Promise<string[]> {
+export async function generateCaptions(input: { image: Buffer; systemPrompt: string; userPrompt: string; jobId?: string }, options?: { timeoutMs: number; maxAttempts: number }): Promise<string[]> {
  const { key, model } = geminiConfig();
- const signal = AbortSignal.timeout(90_000);
+ const signal = AbortSignal.timeout(Math.min(options?.timeoutMs ?? 90_000, 90_000));
+ const maxAttempts = Math.max(1, Math.min(options?.maxAttempts ?? 3, 3));
  const started = Date.now(); let attemptNumber = 0; let attemptStarted = started; let phase: "request" | "backoff" = "request";
  const log = (entry: Omit<Parameters<typeof logGenerationDiagnostic>[0], "model" | "jobId" | "attempt" | "elapsedMs">) => logGenerationDiagnostic({ ...entry, model, jobId: input.jobId, attempt: attemptNumber, elapsedMs: Date.now() - started });
  const body = JSON.stringify({ systemInstruction: { parts: [{ text: input.systemPrompt }] }, contents: [{ role: "user", parts: [{ text: input.userPrompt }, { inlineData: { mimeType: "image/jpeg", data: input.image.toString("base64") } }] }],
   generationConfig: { ...generationSettings(model), responseSchema: { type: "OBJECT", properties: { captions: { type: "ARRAY", items: { type: "STRING" }, minItems: 3, maxItems: 3 } }, required: ["captions"] } },
  });
- for (let attempt = 0; attempt < 3; attempt++) {
+ for (let attempt = 0; attempt < maxAttempts; attempt++) {
   attemptNumber = attempt + 1; attemptStarted = Date.now(); phase = "request";
   const controller = new AbortController();
   const abort = () => controller.abort(signal.reason);
@@ -33,9 +34,9 @@ export async function generateCaptions(input: { image: Buffer; systemPrompt: str
    if ([500, 502, 503, 504].includes(response.status)) {
     retryAfter = response.headers.get("retry-after");
     await response.body?.cancel();
-    if (attempt === 2) throw new GenerationError("The AI provider is temporarily unavailable. Your draft is saved; try again shortly.");
+    if (attempt === maxAttempts - 1) throw new TransientGenerationError("The AI provider is temporarily unavailable. Your draft is saved; try again shortly.");
    } else {
-    if (response.status === 429) throw new GenerationError("The AI provider is temporarily at its limit. Please try again later.");
+    if (response.status === 429) throw new TransientGenerationError("The AI provider is temporarily at its limit. Please try again later.");
     if (!response.ok) throw new GenerationError("The AI provider could not complete this request. Please try again later.");
     let data;
     try { data = await response.json(); }
@@ -52,16 +53,16 @@ export async function generateCaptions(input: { image: Buffer; systemPrompt: str
   } catch (error) {
    if (error instanceof GenerationError) throw error;
    log({ event: "request_failed", phase, attemptMs: Date.now() - attemptStarted, ...requestFailure(error, controller.signal) });
-   if (signal.aborted || attempt === 2) throw new GenerationError("The AI request timed out or could not connect. Your draft is saved; try again.");
+   if (signal.aborted || attempt === maxAttempts - 1) throw new TransientGenerationError("The AI request timed out or could not connect. Your draft is saved; try again.");
   } finally { clearTimeout(timer); signal.removeEventListener("abort", abort); }
   phase = "backoff";
   try { await backoff(retryDelay(attempt, retryAfter), signal); }
   catch (error) {
    log({ event: "request_failed", phase, ...requestFailure(error, signal) });
-   throw new GenerationError("The AI request timed out or could not connect. Your draft is saved; try again.");
+   throw new TransientGenerationError("The AI request timed out or could not connect. Your draft is saved; try again.");
   }
  }
- throw new GenerationError("The AI provider is temporarily unavailable. Your draft is saved; try again shortly.");
+ throw new TransientGenerationError("The AI provider is temporarily unavailable. Your draft is saved; try again shortly.");
 }
 
 /** Exponential spacing with jitter; the shared deadline still bounds the entire request. */

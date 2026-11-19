@@ -1,6 +1,7 @@
 import "server-only";
 
 type Diagnostic = {
+ provider?: "gemini" | "openai";
  event: "attempt_started" | "http_response" | "request_failed" | "response_failed" | "completed";
  model: string;
  jobId?: string;
@@ -22,7 +23,7 @@ export function requestFailure(error: unknown, signal: AbortSignal): Pick<Diagno
 /** Allowlisted operational metadata only: never serialize errors, headers, bodies or prompts. */
 export function logGenerationDiagnostic(entry: Diagnostic) {
  try {
-  const record = { scope: "quip.gemini", event: entry.event,
+  const record = { scope: entry.provider === "openai" ? "quip.openai" : "quip.gemini", event: entry.event,
    model: /^[a-zA-Z0-9._-]{1,100}$/.test(entry.model) ? entry.model : "unknown",
    ...(entry.jobId && /^[0-9a-f-]{36}$/i.test(entry.jobId) ? { jobId: entry.jobId } : {}),
    attempt: entry.attempt, elapsedMs: entry.elapsedMs,

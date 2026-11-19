@@ -4,7 +4,8 @@ import type { createClient } from "./supabase/server";
 import { createAdminClient } from "./supabase/admin";
 import { getMoment } from "./captions";
 import { buildPrompts, isUuid, parseInputs } from "./caption-input";
-import { generateCaptions, geminiConfig, generationSettings } from "./ai/gemini";
+import { geminiConfig, generationSettings } from "./ai/gemini";
+import { generateWithFallback } from "./ai/fallback";
 import { GenerationError } from "./generation-error";
 import { getPublishedPipeline, readPipelineSnapshot } from "./published-pipeline";
 import { runPipeline } from "./pipeline-runtime";
@@ -65,7 +66,14 @@ export async function prepareGeneration(client: Client, userId: string, id: stri
     if (traced.error || !traced.data) throw new GenerationError("The pipeline results could not be saved. Your draft is saved; try again.");
     captions = result.captions;
    } else {
-    captions = await generateCaptions({ jobId: reservation.id, image: bytes, systemPrompt: snapshot.system_prompt, userPrompt: snapshot.user_prompt });
+    const result = await generateWithFallback({ jobId: reservation.id, image: bytes, systemPrompt: snapshot.system_prompt, userPrompt: snapshot.user_prompt });
+    if (result.provider === "openai") {
+     // caption_finish copies this metadata into the saved run. Keep the original choice for provenance.
+     const attributed = await admin.from("generation_requests").update({ model: result.model, settings: { ...snapshot.settings, primaryModel: selectedModel, provider: result.provider } })
+      .eq("id", reservation.id).eq("creator_id", userId).eq("state", "pending").select("id").maybeSingle();
+     if (attributed.error || !attributed.data) throw new GenerationError("Your caption details could not be saved. Your draft is saved; try again.");
+    }
+    captions = result.captions;
    }
    const finished = await admin.rpc("caption_finish", { p_user_id: userId, p_request_id: reservation.id, p_captions: captions });
    if (finished.error) throw new GenerationError("Your captions could not be saved. Refresh before trying again.");

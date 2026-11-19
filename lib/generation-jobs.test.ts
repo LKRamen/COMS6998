@@ -5,6 +5,7 @@ const { admin, getMoment, config, generate, pipelinePicker, runPipeline } = vi.h
 vi.mock("./supabase/admin", () => ({ createAdminClient: admin }));
 vi.mock("./captions", () => ({ getMoment }));
 vi.mock("./ai/gemini", () => ({ generateCaptions: generate, geminiConfig: config, generationSettings: () => ({ temperature: 0.9 }) }));
+vi.mock("./ai/fallback", () => ({ generateWithFallback: generate }));
 vi.mock("./pipeline-runtime", () => ({ runPipeline }));
 vi.mock("./published-pipeline", () => ({ getPublishedPipeline: pipelinePicker, readPipelineSnapshot: (value: unknown) => value }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
@@ -61,7 +62,7 @@ function generationFixture(existing: Record<string, unknown> | null = null, reus
  });
  const db = { rpc, from: vi.fn().mockReturnValue(query), storage: { from: vi.fn().mockReturnValue({ download: vi.fn().mockResolvedValue({ data: new Blob(["image"]), error: null }) }) } };
  admin.mockReturnValue(db);
- generate.mockResolvedValue(["Built in one", "Built in two", "Built in three"]);
+ generate.mockResolvedValue({ captions: ["Built in one", "Built in two", "Built in three"], provider: "gemini", model: "gemini-default" });
  runPipeline.mockResolvedValue({ steps: [{ name: "Caption", model: "gemini-2.5-flash", systemPrompt: "Executed rules", userPrompt: "Executed prompt", output: "output" }], captions: ["One", "Two", "Three"] });
  return { db, query, rpc, snapshot };
 }
@@ -72,6 +73,24 @@ it("keeps built-in generation when the style has no active release", async () =>
  expect(generate).toHaveBeenCalledOnce();
  expect(runPipeline).not.toHaveBeenCalled();
  expect(rpc.mock.calls[0][1].p_settings).toEqual({ temperature: 0.9 });
+});
+it("records the actual fallback model before finishing the same reserved job", async () => {
+ const { query, rpc } = generationFixture();
+ generate.mockResolvedValue({ captions: ["Backup one", "Backup two", "Backup three"], provider: "openai", model: "gpt-6-luna" });
+ const prepared = await prepareGeneration({} as never, "session-owner", id, id);
+ expect(await prepared.perform()).toEqual({ ok: true });
+ expect(query.update).toHaveBeenCalledWith({ model: "gpt-6-luna", settings: { temperature: 0.9, primaryModel: "gemini-default", provider: "openai" } });
+ expect(query.update.mock.invocationCallOrder[0]).toBeLessThan(rpc.mock.invocationCallOrder[1]);
+ expect(rpc).toHaveBeenLastCalledWith("caption_finish", { p_user_id: "session-owner", p_request_id: id, p_captions: ["Backup one", "Backup two", "Backup three"] });
+ expect(rpc.mock.calls.filter(([name]) => name === "caption_reserve")).toHaveLength(1);
+});
+it("does not save captions when fallback attribution cannot be persisted", async () => {
+ const { query, rpc } = generationFixture();
+ generate.mockResolvedValue({ captions: ["One", "Two", "Three"], provider: "openai", model: "gpt-6-luna" });
+ const prepared = await prepareGeneration({} as never, "session-owner", id, id);
+ query.maybeSingle.mockResolvedValue({ data: null, error: null });
+ expect(await prepared.perform()).toMatchObject({ ok: false });
+ expect(rpc).not.toHaveBeenCalledWith("caption_finish", expect.anything());
 });
 it("runs the reserved release without rereading publication and persists its exact trace before completion", async () => {
  const { rpc, query } = generationFixture();
