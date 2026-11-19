@@ -1,14 +1,15 @@
 .generation-notice { width: 100%; max-width: none; margin: 0; padding: 0; display: flex; align-items: stretch; background: #a6ceff; color: #152b47; border-block: 1px solid #86b9ff; }
-.generation-notice-link { display: flex; align-items: center; gap: 16px; flex: 1; min-width: 0; padding: 18px clamp(20px, 4vw, 64px); }
-.generation-notice-link > div { flex: 1; min-width: 0; display: grid; gap: 4px; }
+.generation-notice-link, .generation-notice-content { display: flex; align-items: center; gap: 16px; flex: 1; min-width: 0; padding: 18px clamp(20px, 4vw, 64px); }
+.generation-notice-link > div, .generation-notice-content > div { flex: 1; min-width: 0; display: grid; gap: 4px; }
 .generation-notice strong { font-size: 14px; }
 .generation-notice span { font-size: 13px; color: inherit; }
 .generation-notice-action { font-weight: 700; white-space: nowrap; }
 .generation-notice-link:hover { background: #b9d9ff; }
 .generation-notice-error { background: #f5d889; border-color: #dfba59; color: #3d2d0c; }
-.generation-notice-error .generation-notice-link:hover { background: #ffe5a3; }
+.generation-notice-retry { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 16px; border-radius: 8px; font-size: 13px; flex-shrink: 0; }
+.generation-notice-retry:hover { background: #ffe5a3; }
 .brainrot-app .generation-notice-error :is(a, button):focus-visible { outline-color: #3d2d0c; }
 .generation-notice-dismiss { align-self: center; flex-shrink: 0; display: grid; place-items: center; width: 44px; height: 44px; margin-right: 20px; border: 0; border-radius: 8px; background: transparent; color: inherit; }
 .generation-notice-dismiss:hover { background: #152b4714; }
 .brainrot-app .generation-notice :is(a, button):focus-visible { outline-color: #152b47; outline-offset: -4px; }
-@media (max-width: 600px) { .generation-notice-link { padding: 14px 20px; gap: 12px; flex-wrap: wrap; } .generation-notice-link > div { flex-basis: calc(100% - 40px); } .generation-notice-action { margin-left: 40px; } .generation-notice-dismiss { margin-right: 8px; } }
+@media (max-width: 600px) { .generation-notice-link, .generation-notice-content { padding: 14px 20px; gap: 12px; flex-wrap: wrap; } .generation-notice-link > div, .generation-notice-content > div { flex-basis: calc(100% - 40px); } .generation-notice-action { margin-left: 40px; } .generation-notice-dismiss { margin-right: 8px; } }

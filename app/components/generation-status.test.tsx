@@ -53,3 +53,12 @@ it("restores a hidden pending notice when generation fails", () => {
  render(<GenerationStatus/>);
  expect(screen.getByRole("link", { name: /Retry in studio/ })).toBeInTheDocument();
 });
+
+it("only makes the retry action clickable in the error banner", () => {
+ status.mockReturnValue({ jobs: [{ ...job, state: "failed" }], error: "" });
+ render(<GenerationStatus/>);
+ expect(screen.getByRole("link", { name: "Retry in studio" })).toHaveAttribute("href", "/creations/my-draft");
+ expect(screen.getByRole("status").closest("a")).toBeNull();
+ fireEvent.click(screen.getByRole("status"));
+ expect(screen.getByRole("status")).toBeInTheDocument();
+});

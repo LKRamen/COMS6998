@@ -21,12 +21,16 @@ export default function GenerationStatus() {
   setDismissed(ids => [...ids, key]);
   try { localStorage.setItem(storageKey, [...stored.split(",").filter(Boolean), key].slice(-40).join(",")); window.dispatchEvent(new Event("brainrot-notice")); } catch { /* The current page still dismisses the notice. */ }
  }
- return <aside className={`generation-notice${!pending && !succeeded ? " generation-notice-error" : ""}`} aria-label="Your caption generation">
-  <Link className="generation-notice-link" href={pending ? "/feed" : `/creations/${job.moment_id}`} onClick={event => { if (pending && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && event.button === 0) dismiss(); }}>
-   {pending ? <Stack size={28} aria-hidden="true"/> : succeeded ? <CheckCircle size={28} aria-hidden="true"/> : <WarningCircle size={28} aria-hidden="true"/>}
-   <div role="status"><strong>{pending ? "Generating your captions" : succeeded ? "Your captions are ready." : "That generation needs another try."}</strong><span>{pending ? "Browse the feed. We’ll let you know when they’re ready." : succeeded ? "Choose your favorite and make it a meme." : job.error_message || "Your photo and draft are saved."}</span></div>
-   <span className="generation-notice-action">{pending ? "Go to Feed" : succeeded ? "See captions" : "Retry in studio"}</span>
-  </Link>
+ const isError = !pending && !succeeded;
+ const content = <>
+  {pending ? <Stack size={28} aria-hidden="true"/> : succeeded ? <CheckCircle size={28} aria-hidden="true"/> : <WarningCircle size={28} aria-hidden="true"/>}
+  <div role="status"><strong>{pending ? "Generating your captions" : succeeded ? "Your captions are ready." : "That generation needs another try."}</strong><span>{pending ? "Browse the feed. We’ll let you know when they’re ready." : succeeded ? "Choose your favorite and make it a meme." : job.error_message || "Your photo and draft are saved."}</span></div>
+ </>;
+ return <aside className={`generation-notice${isError ? " generation-notice-error" : ""}`} aria-label="Your caption generation">
+  {isError ? <div className="generation-notice-content">{content}<Link className="generation-notice-action generation-notice-retry" href={`/creations/${job.moment_id}`}>Retry in studio</Link></div> :
+   <Link className="generation-notice-link" href={pending ? "/feed" : `/creations/${job.moment_id}`} onClick={event => { if (pending && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && event.button === 0) dismiss(); }}>
+    {content}<span className="generation-notice-action">{pending ? "Go to Feed" : "See captions"}</span>
+   </Link>}
   {!pending && <button type="button" className="generation-notice-dismiss" aria-label="Dismiss generation notice" onClick={dismiss}><X size={20} aria-hidden="true"/></button>}
  </aside>;
 }
