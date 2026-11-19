@@ -1,11 +1,12 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { GenerationJob } from "../../lib/generation-jobs";
-const { status } = vi.hoisted(() => ({ status: vi.fn() }));
+const { status, route } = vi.hoisted(() => ({ status: vi.fn(), route: vi.fn() }));
+vi.mock("next/navigation", () => ({ usePathname: route }));
 vi.mock("../../lib/use-generation-jobs", () => ({ useGenerationJobs: status }));
 import GenerationStatus from "./generation-status";
 const job: GenerationJob = { id: "my-job", moment_id: "my-draft", photo_revision: "revision", state: "pending", run_id: null, created_at: "2026-10-15T12:00:00Z", lease_expires_at: "2026-10-15T12:05:00Z" };
-beforeEach(() => { localStorage.clear(); status.mockReturnValue({ jobs: [job], error: "" }); });
+beforeEach(() => { localStorage.clear(); route.mockReturnValue("/feed"); status.mockReturnValue({ jobs: [job], error: "" }); });
 afterEach(cleanup);
 it("shows an existing pending generation after returning to another page", () => {
  const page = render(<GenerationStatus/>);
@@ -61,4 +62,35 @@ it("only makes the retry action clickable in the error banner", () => {
  expect(screen.getByRole("status").closest("a")).toBeNull();
  fireEvent.click(screen.getByRole("status"));
  expect(screen.getByRole("status")).toBeInTheDocument();
+});
+
+it("only makes See captions clickable in the ready banner", () => {
+ status.mockReturnValue({ jobs: [{ ...job, state: "succeeded" }], error: "" });
+ render(<GenerationStatus/>);
+ expect(screen.getByRole("link", { name: "See captions" })).toHaveAttribute("href", "/creations/my-draft");
+ expect(screen.getByRole("status").closest("a")).toBeNull();
+});
+it("hides ready notification on its draft and restores it when navigating away", () => {
+ status.mockReturnValue({ jobs: [{ ...job, state: "succeeded" }], error: "" });
+ route.mockReturnValue("/creations/my-draft");
+ const page = render(<GenerationStatus/>);
+ expect(screen.queryByRole("status")).not.toBeInTheDocument();
+ route.mockReturnValue("/creations/my-draft/"); page.rerender(<GenerationStatus/>);
+ expect(screen.queryByRole("status")).not.toBeInTheDocument();
+ route.mockReturnValue("/creations/another-draft"); page.rerender(<GenerationStatus/>);
+ expect(screen.getByRole("link", { name: "See captions" })).toBeInTheDocument();
+ route.mockReturnValue("/feed"); page.rerender(<GenerationStatus/>);
+ expect(screen.getByRole("link", { name: "See captions" })).toBeInTheDocument();
+});
+
+it("dismisses the ready notification after opening captions, including after remount", () => {
+ status.mockReturnValue({ jobs: [{ ...job, state: "succeeded" }], error: "" });
+ const page = render(<GenerationStatus/>);
+ fireEvent.click(screen.getByRole("link", { name: "See captions" }));
+ expect(screen.queryByRole("status")).not.toBeInTheDocument();
+ page.unmount(); render(<GenerationStatus/>);
+ expect(screen.queryByRole("status")).not.toBeInTheDocument();
+ status.mockReturnValue({ jobs: [{ ...job, id: "new-job", state: "succeeded" }], error: "" });
+ cleanup(); render(<GenerationStatus/>);
+ expect(screen.getByRole("link", { name: "See captions" })).toBeInTheDocument();
 });

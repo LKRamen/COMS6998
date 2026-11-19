@@ -6,7 +6,8 @@
 .generation-notice-action { font-weight: 700; white-space: nowrap; }
 .generation-notice-link:hover { background: #b9d9ff; }
 .generation-notice-error { background: #f5d889; border-color: #dfba59; color: #3d2d0c; }
-.generation-notice-retry { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 16px; border-radius: 8px; font-size: 13px; flex-shrink: 0; }
+.generation-notice-button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 16px; border-radius: 8px; font-size: 13px; flex-shrink: 0; }
+.generation-notice-button:hover { background: #b9d9ff; }
 .generation-notice-retry:hover { background: #ffe5a3; }
 .brainrot-app .generation-notice-error :is(a, button):focus-visible { outline-color: #3d2d0c; }
 .generation-notice-dismiss { align-self: center; flex-shrink: 0; display: grid; place-items: center; width: 44px; height: 44px; margin-right: 20px; border: 0; border-radius: 8px; background: transparent; color: inherit; }
