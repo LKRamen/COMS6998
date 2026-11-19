@@ -102,3 +102,21 @@ it("only makes Go to Feed clickable while generating", () => {
  fireEvent.click(screen.getByRole("status"));
  expect(screen.getByRole("status")).toBeInTheDocument();
 });
+
+it("does not revive an older failure when the newer pending notice was dismissed", () => {
+ localStorage.setItem("brainrot:generation-notice-dismissed", "pending:new-job");
+ status.mockReturnValue({ jobs: [{ ...job, id: "new-job", created_at: "2026-10-15T12:01:00Z" }, { ...job, state: "failed" }], error: "" });
+ render(<GenerationStatus/>);
+ expect(screen.queryByRole("status")).not.toBeInTheDocument();
+});
+it("hides stale errors while a retry is starting or waiting for its first status", () => {
+ status.mockReturnValue({ jobs: [{ ...job, state: "failed" }], startingMomentIds: [job.moment_id], error: "" });
+ render(<GenerationStatus/>);
+ expect(screen.queryByRole("status")).not.toBeInTheDocument();
+});
+it("does not revive older failures after the latest success is dismissed", () => {
+ localStorage.setItem("brainrot:generation-notice-dismissed", "new-job");
+ status.mockReturnValue({ jobs: [{ ...job, state: "failed" }, { ...job, id: "new-job", state: "succeeded", created_at: "2026-10-15T12:01:00Z" }], error: "" });
+ render(<GenerationStatus/>);
+ expect(screen.queryByRole("status")).not.toBeInTheDocument();
+});

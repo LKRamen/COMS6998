@@ -56,8 +56,8 @@ describe("Gemini captions", () => {
   const completed = expect(result).resolves.toEqual(["One", "Two", "Three"]);
   await vi.advanceTimersByTimeAsync(2999); expect(fetcher).toHaveBeenCalledOnce();
   await vi.advanceTimersByTimeAsync(1); await completed;
-  expect(fetcher).toHaveBeenCalledTimes(2); expect(timeout).toHaveBeenCalledExactlyOnceWith(45000);
-  expect(fetcher.mock.calls[1][1].signal).toBe(fetcher.mock.calls[0][1].signal);
+  expect(fetcher).toHaveBeenCalledTimes(2); expect(timeout).toHaveBeenCalledExactlyOnceWith(90000);
+  expect(fetcher.mock.calls[1][1].signal).not.toBe(fetcher.mock.calls[0][1].signal);
   expect(fetcher.mock.calls[1][1].body).toBe(fetcher.mock.calls[0][1].body);
  });
  it("waits for the provider Retry-After header before retrying", async () => {
@@ -83,20 +83,32 @@ describe("Gemini captions", () => {
   vi.useFakeTimers(); vi.spyOn(Math, "random").mockReturnValue(0); vi.stubEnv("GEMINI_API_KEY", "test"); vi.stubEnv("GEMINI_MODEL", "test-model");
   const controller = new AbortController();
   vi.spyOn(AbortSignal, "timeout").mockImplementation(milliseconds => { setTimeout(() => controller.abort(), milliseconds); return controller.signal; });
-  const fetcher = vi.fn().mockImplementation(() => new Promise(resolve => { setTimeout(() => resolve(new Response("overloaded", { status: 503 })), 44500); }));
+  const fetcher = vi.fn().mockImplementation(async () => new Response("overloaded", { status: 503, headers: { "retry-after": "120" } }));
   vi.stubGlobal("fetch", fetcher);
   const result = generateCaptions({ image: Buffer.from("i"), systemPrompt: "s", userPrompt: "u" }).then(value => ({ value, error: null }), error => ({ value: null, error }));
-  await vi.advanceTimersByTimeAsync(45000);
+  await vi.advanceTimersByTimeAsync(90000);
   expect((await result).error).toHaveProperty("message", expect.stringContaining("timed out"));
   expect(fetcher).toHaveBeenCalledOnce();
  });
+ it("retries a stalled request with a fresh attempt timeout", async () => {
+  vi.useFakeTimers(); vi.spyOn(Math, "random").mockReturnValue(0);
+  vi.stubEnv("GEMINI_API_KEY", "test"); vi.stubEnv("GEMINI_MODEL", "test-model");
+  const fetcher = vi.fn().mockImplementationOnce((_url, { signal }) => new Promise((_resolve, reject) => signal.addEventListener("abort", () => reject(signal.reason)))).mockResolvedValueOnce(Response.json({ candidates: [{ finishReason: "STOP", content: { parts: [{ text: JSON.stringify({ captions: ["One", "Two", "Three"] }) }] } }] }));
+  vi.stubGlobal("fetch", fetcher);
+  const result = generateCaptions({ image: Buffer.from("i"), systemPrompt: "s", userPrompt: "u" });
+  await vi.advanceTimersByTimeAsync(27999); expect(fetcher).toHaveBeenCalledOnce();
+  await vi.advanceTimersByTimeAsync(1); expect(await result).toEqual(["One", "Two", "Three"]);
+  expect(fetcher).toHaveBeenCalledTimes(2);
+ });
  it("correlates failed attempts without exposing request secrets", async () => {
+  vi.useFakeTimers(); vi.spyOn(Math, "random").mockReturnValue(0);
   vi.stubEnv("GEMINI_API_KEY", "PRIVATE_KEY"); vi.stubEnv("GEMINI_MODEL", "test-model");
   const log = vi.spyOn(console, "info").mockImplementation(() => {});
   vi.stubGlobal("fetch", vi.fn().mockRejectedValue(Object.assign(new Error("PRIVATE_PROVIDER_ERROR"), { cause: { code: "ECONNRESET" } })));
-  await expect(generateCaptions({ jobId: "46cbac00-7a45-4a8d-b671-805add3fa50f", image: Buffer.from("PRIVATE_IMAGE"), systemPrompt: "PRIVATE_SYSTEM", userPrompt: "PRIVATE_USER" })).rejects.toThrow("could not connect");
+  const failure = expect(generateCaptions({ jobId: "46cbac00-7a45-4a8d-b671-805add3fa50f", image: Buffer.from("PRIVATE_IMAGE"), systemPrompt: "PRIVATE_SYSTEM", userPrompt: "PRIVATE_USER" })).rejects.toThrow("could not connect");
+  await vi.advanceTimersByTimeAsync(9000); await failure;
   const records = log.mock.calls.map(([line]) => JSON.parse(line));
-  expect(records.at(-1)).toMatchObject({ event: "request_failed", attempt: 1, jobId: "46cbac00-7a45-4a8d-b671-805add3fa50f", failure: "network", networkCode: "ECONNRESET" });
+  expect(records.at(-1)).toMatchObject({ event: "request_failed", attempt: 3, jobId: "46cbac00-7a45-4a8d-b671-805add3fa50f", failure: "network", networkCode: "ECONNRESET" });
   expect(JSON.stringify(records)).not.toContain("PRIVATE");
  });
 

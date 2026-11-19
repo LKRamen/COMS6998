@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { announceGenerationChange, useGenerationJobs } from "../../lib/use-generation-jobs";
+import { announceGenerationStarting, announceGenerationChange, useGenerationJobs } from "../../lib/use-generation-jobs";
 import { Sparkle } from "@phosphor-icons/react/dist/csr/Sparkle";
 import { UploadSimple } from "@phosphor-icons/react/dist/csr/UploadSimple";
 import { Check } from "@phosphor-icons/react/dist/csr/Check";
@@ -98,18 +98,20 @@ export default function MemeStudio({ moment }: { moment: Moment }) {
  }
  async function act(kind: "generate" | "publish" | "save") {
   if (busy.current || generating) return; busy.current = true; setPending(kind); setError(""); setMessage("");
+  let generationAccepted = false;
+  if (kind === "generate") announceGenerationStarting(moment.id);
   try {
    await persist();
    if (kind === "generate") {
     const response = await fetch("/api/generations", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ momentId: moment.id, requestKey: crypto.randomUUID() }), keepalive: true });
     const result = await response.json(); if (!response.ok) throw new Error(result.error || "Generation could not start. Your saved draft is safe.");
-    setRequestedJob(result.job.id); announceGenerationChange();
+    generationAccepted = true; setRequestedJob(result.job.id); announceGenerationStarting(moment.id, result.job.id); announceGenerationChange();
     setMessage("Generation started. You can head back to the feed—we’ll save your captions here.");
    }
    if (kind === "publish") { if (!selected) throw new Error("Choose a generated caption first."); const result = await publishMeme(moment.id, selected, text); if (!result.ok) throw new Error(result.error); router.push(`/meme/${result.id}?published=1`); router.refresh(); }
    if (kind === "save") setMessage("Draft saved. Pick it up anytime in My creations.");
   } catch (error) { setError(error instanceof Error ? error.message : "Something went wrong. Your saved draft is safe."); }
-  finally { busy.current = false; setPending(null); }
+  finally { if (kind === "generate" && !generationAccepted) announceGenerationStarting(moment.id, false); busy.current = false; setPending(null); }
  }
  async function choose(id: string, caption: string) {
   if (busy.current || generating) return; setSelected(id); setText(caption); dirty.current = true;

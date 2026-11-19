@@ -10,12 +10,18 @@ import { useGenerationJobs } from "../../lib/use-generation-jobs";
 const storageKey = "brainrot:generation-notice-dismissed";
 function subscribe(listener: () => void) { window.addEventListener("brainrot-notice", listener); return () => window.removeEventListener("brainrot-notice", listener); }
 export default function GenerationStatus() {
- const { jobs } = useGenerationJobs();
+ const { jobs, startingMomentIds = [] } = useGenerationJobs();
  const pathname = usePathname();
  const [dismissed, setDismissed] = useState<string[]>([]);
  const stored = useSyncExternalStore(subscribe, () => { try { return localStorage.getItem(storageKey) ?? ""; } catch { return ""; } }, () => "");
  const noticeKey = (id: string, state: string) => state === "pending" ? `pending:${id}` : id;
- const job = jobs.find(job => job.moment_id && !(job.state === "succeeded" && pathname?.replace(/\/$/, "") === `/creations/${job.moment_id}`) && !dismissed.includes(noticeKey(job.id, job.state)) && !stored.split(",").includes(noticeKey(job.id, job.state)));
+ // Filter superseded attempts before applying dismissal, so old errors cannot resurface.
+ const seen = new Set<string>();
+ const latestJobs = [...jobs].sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at)).filter(job => {
+  if (!job.moment_id || seen.has(job.moment_id)) return false;
+  seen.add(job.moment_id); return true;
+ });
+ const job = latestJobs.find(job => job.moment_id && !startingMomentIds.includes(job.moment_id) && !(job.state === "succeeded" && pathname?.replace(/\/$/, "") === `/creations/${job.moment_id}`) && !dismissed.includes(noticeKey(job.id, job.state)) && !stored.split(",").includes(noticeKey(job.id, job.state)));
  if (!job) return null;
  const pending = job.state === "pending", succeeded = job.state === "succeeded";
  function dismiss() {
