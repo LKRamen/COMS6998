@@ -1,4 +1,5 @@
 import "server-only";
+import { logGenerationDiagnostic, requestFailure } from "./generation-diagnostics";
 import { validateCaptions } from "../caption-input";
 import { GenerationError } from "../generation-error";
 export function generationSettings(model: string) {
@@ -9,31 +10,37 @@ export function geminiConfig() {
  if (!key || !model || !/^[a-zA-Z0-9._-]+$/.test(model)) throw new GenerationError("Caption generation is not configured yet. Your saved drafts are safe.");
  return { key, model };
 }
-export async function generateCaptions(input: { image: Buffer; systemPrompt: string; userPrompt: string }): Promise<string[]> {
+export async function generateCaptions(input: { image: Buffer; systemPrompt: string; userPrompt: string; jobId?: string }): Promise<string[]> {
  const { key, model } = geminiConfig();
  const signal = AbortSignal.timeout(45_000);
+ const started = Date.now(); let attemptNumber = 0; let attemptStarted = started; let phase: "request" | "backoff" = "request";
+ const log = (entry: Omit<Parameters<typeof logGenerationDiagnostic>[0], "model" | "jobId" | "attempt" | "elapsedMs">) => logGenerationDiagnostic({ ...entry, model, jobId: input.jobId, attempt: attemptNumber, elapsedMs: Date.now() - started });
  const body = JSON.stringify({ systemInstruction: { parts: [{ text: input.systemPrompt }] }, contents: [{ role: "user", parts: [{ text: input.userPrompt }, { inlineData: { mimeType: "image/jpeg", data: input.image.toString("base64") } }] }],
   generationConfig: { ...generationSettings(model), responseSchema: { type: "OBJECT", properties: { captions: { type: "ARRAY", items: { type: "STRING" }, minItems: 3, maxItems: 3 } }, required: ["captions"] } },
  });
  let response!: Response;
  try {
   for (let attempt = 0; attempt < 3; attempt++) {
+   attemptNumber = attempt + 1; attemptStarted = Date.now(); phase = "request";
+   log({ event: "attempt_started" });
    signal.throwIfAborted();
    response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key }, signal, cache: "no-store", body });
+   log({ event: "http_response", httpStatus: response.status, attemptMs: Date.now() - attemptStarted });
    if (![500, 502, 503, 504].includes(response.status) || attempt === 2) break;
    await response.body?.cancel();
+   phase = "backoff";
    await backoff((attempt + 1) * 1000, signal);
   }
- } catch { throw new GenerationError("The AI request timed out or could not connect. Your draft is saved; try again."); }
+ } catch (error) { log({ event: "request_failed", phase, attemptMs: Date.now() - attemptStarted, ...requestFailure(error, signal) }); throw new GenerationError("The AI request timed out or could not connect. Your draft is saved; try again."); }
  if (response.status === 429) throw new GenerationError("The AI provider is temporarily at its limit. Please try again later.");
  if ([500, 502, 503, 504].includes(response.status)) throw new GenerationError("The AI provider is temporarily unavailable. Your draft is saved; try again shortly.");
  if (!response.ok) throw new GenerationError("The AI provider could not complete this request. Please try again later.");
  let data;
  try { data = await response.json(); }
- catch { throw new GenerationError("The AI did not return a valid response. Your draft is saved; try again."); }
+ catch (error) { log({ event: "response_failed", phase: "response", ...(signal.aborted ? requestFailure(error, signal) : { failure: "invalid_response" as const }) }); throw new GenerationError("The AI did not return a valid response. Your draft is saved; try again."); }
  const candidate = data.candidates?.[0];
  if (data.promptFeedback?.blockReason || !candidate || candidate.finishReason !== "STOP") throw new GenerationError("The AI could not generate captions for this request. Try another photo or context.");
- try { return validateCaptions(JSON.parse(candidate.content.parts.map((part: { text?: string }) => part.text ?? "").join(""))); }
+ try { const captions = validateCaptions(JSON.parse(candidate.content.parts.map((part: { text?: string }) => part.text ?? "").join(""))); log({ event: "completed" }); return captions; }
  catch { throw new GenerationError("The AI did not return three valid, distinct captions. Please try again."); }
 }
 

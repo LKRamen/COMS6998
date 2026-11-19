@@ -1,8 +1,8 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, expect, it, vi } from "vitest";
-const { remove, push, refresh } = vi.hoisted(() => ({ remove: vi.fn(), push: vi.fn(), refresh: vi.fn() }));
+const { remove, push, refresh, cleanPhotos } = vi.hoisted(() => ({ cleanPhotos: vi.fn(), remove: vi.fn(), push: vi.fn(), refresh: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push, refresh }) }));
-vi.mock("../creations/actions", () => ({ deleteCreation: remove, cleanupPhotos: vi.fn() }));
+vi.mock("../creations/actions", () => ({ deleteCreation: remove, cleanupPhotos: cleanPhotos }));
 import CreationControls from "./creation-controls";
 beforeEach(() => {
  cleanup(); vi.clearAllMocks();
@@ -31,4 +31,15 @@ it("keeps errors in the dialog and permits retry", async () => {
  fireEvent.click(screen.getByRole("dialog").querySelectorAll("button")[1]);
  expect(await screen.findByRole("alert")).toHaveTextContent("Could not delete.");
  expect(push).not.toHaveBeenCalled(); expect(screen.getByRole("button", { name: "Cancel" })).toBeEnabled();
+});
+
+it("hides retry after cleanup succeeds, but keeps it when files remain", async () => {
+ cleanPhotos.mockResolvedValueOnce({ ok: true, cleanupPending: true, message: "Try again." }).mockResolvedValueOnce({ ok: true, cleanupPending: false, message: "Photo cleanup complete." });
+ render(<CreationControls/>);
+ fireEvent.click(screen.getByRole("button", { name: "Retry pending photo cleanup" }));
+ await screen.findByText("Try again.");
+ fireEvent.click(screen.getByRole("button", { name: "Retry pending photo cleanup" }));
+ await screen.findByText("Photo cleanup complete.");
+ expect(screen.queryByRole("button", { name: "Retry pending photo cleanup" })).not.toBeInTheDocument();
+ expect(refresh).toHaveBeenCalled();
 });

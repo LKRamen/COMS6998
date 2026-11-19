@@ -4,7 +4,7 @@ import { requireCompleteProfile } from "../../lib/auth";
 import { retryPhotoCleanup } from "../../lib/captions";
 import { isUuid, parseInputs, parseVote, type CaptionInputs } from "../../lib/caption-input";
 import { prepareGeneration } from "../../lib/generation-jobs";
-type Result = { ok: true; message?: string } | { ok: false; error: string };
+type Result = { ok: true; message?: string; cleanupPending?: boolean } | { ok: false; error: string };
 function failure(error: unknown): { ok: false; error: string } { return { ok: false, error: error instanceof Error ? error.message : "That action could not be completed. Please try again." }; }
 function refresh(id?: string) { revalidatePath("/"); revalidatePath("/feed"); revalidatePath("/explore"); revalidatePath("/profile/[username]", "page"); revalidatePath("/creations"); if (id) { revalidatePath(`/creations/${id}`); revalidatePath(`/meme/${id}`); } }
 function idCheck(...ids: unknown[]) { if (!ids.every(isUuid)) throw new Error("This post is unavailable."); }
@@ -40,6 +40,6 @@ export async function deleteCreation(id: string): Promise<Result> {
 }
 export async function cleanupPhotos(): Promise<Result> {
  const { supabase, user } = await requireCompleteProfile();
- try { const pending = await retryPhotoCleanup(supabase, user.id); return { ok: true, message: pending ? "Some photos still need cleanup. Please try again later." : "Photo cleanup complete." }; }
+ try { const pending = await retryPhotoCleanup(supabase, user.id); return { ok: true, cleanupPending: pending > 0, message: pending ? "Some photos still need cleanup. Please try again later." : "Photo cleanup complete." }; }
  catch (error) { return failure(error); }
 }

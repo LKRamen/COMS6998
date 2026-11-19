@@ -9,10 +9,10 @@ beforeEach(() => { localStorage.clear(); status.mockReturnValue({ jobs: [job], e
 afterEach(cleanup);
 it("shows an existing pending generation after returning to another page", () => {
  const page = render(<GenerationStatus/>);
- expect(screen.getByRole("status")).toHaveTextContent("Your captions are cooking");
- expect(screen.getByRole("link", { name: /Open draft/ })).toHaveAttribute("href", "/creations/my-draft");
+ expect(screen.getByRole("status")).toHaveTextContent("Generating your captions");
+ expect(screen.getByRole("link", { name: /Go to Feed/ })).toHaveAttribute("href", "/feed");
  page.unmount(); render(<GenerationStatus/>);
- expect(screen.getByRole("status")).toHaveTextContent("Keep scrolling");
+ expect(screen.getByRole("status")).toHaveTextContent("Browse the feed");
 });
 it("links to saved results and remembers dismissal across navigation", () => {
  status.mockReturnValue({ jobs: [{ ...job, state: "succeeded", run_id: "run" }], error: "" });
@@ -26,11 +26,30 @@ it("provides a recovery path for an expired worker without showing a permanent s
  status.mockReturnValue({ jobs: [{ ...job, state: "expired" }], error: "" });
  render(<GenerationStatus/>);
  expect(screen.getByRole("status")).toHaveTextContent("needs another try");
+ expect(screen.getByRole("complementary")).toHaveClass("generation-notice-error");
  expect(screen.getByRole("link", { name: /Retry in studio/ })).toHaveAttribute("href", "/creations/my-draft");
 });
 it("explains a safely persisted provider failure", () => {
  status.mockReturnValue({ jobs: [{ ...job, state: "failed", error_message: "The AI provider is temporarily unavailable. Your draft is saved; try again shortly." }], error: "" });
  render(<GenerationStatus/>);
  expect(screen.getByRole("status")).toHaveTextContent("temporarily unavailable");
+ expect(screen.getByRole("complementary")).toHaveClass("generation-notice-error");
+ expect(screen.getByRole("link", { name: /Retry in studio/ })).toBeInTheDocument();
+});
+
+it("hides pending notice after going to Feed and restores it for completion", () => {
+ const page = render(<GenerationStatus/>);
+ fireEvent.click(screen.getByRole("link", { name: /Go to Feed/ }));
+ expect(screen.queryByRole("status")).not.toBeInTheDocument();
+ page.unmount(); const next = render(<GenerationStatus/>);
+ expect(screen.queryByRole("status")).not.toBeInTheDocument();
+ status.mockReturnValue({ jobs: [{ ...job, state: "succeeded", run_id: "run" }], error: "" });
+ next.rerender(<GenerationStatus/>);
+ expect(screen.getByRole("link", { name: /See captions/ })).toHaveAttribute("href", "/creations/my-draft");
+});
+it("restores a hidden pending notice when generation fails", () => {
+ localStorage.setItem("brainrot:generation-notice-dismissed", "pending:my-job");
+ status.mockReturnValue({ jobs: [{ ...job, state: "failed" }], error: "" });
+ render(<GenerationStatus/>);
  expect(screen.getByRole("link", { name: /Retry in studio/ })).toBeInTheDocument();
 });

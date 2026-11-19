@@ -65,7 +65,7 @@ export async function prepareGeneration(client: Client, userId: string, id: stri
     if (traced.error || !traced.data) throw new GenerationError("The pipeline results could not be saved. Your draft is saved; try again.");
     captions = result.captions;
    } else {
-    captions = await generateCaptions({ image: bytes, systemPrompt: snapshot.system_prompt, userPrompt: snapshot.user_prompt });
+    captions = await generateCaptions({ jobId: reservation.id, image: bytes, systemPrompt: snapshot.system_prompt, userPrompt: snapshot.user_prompt });
    }
    const finished = await admin.rpc("caption_finish", { p_user_id: userId, p_request_id: reservation.id, p_captions: captions });
    if (finished.error) throw new GenerationError("Your captions could not be saved. Refresh before trying again.");

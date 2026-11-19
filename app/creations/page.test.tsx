@@ -1,16 +1,16 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { beforeEach, expect, it, vi } from "vitest";
-const { creations, auth } = vi.hoisted(() => ({ creations: vi.fn(), auth: vi.fn() }));
+const { creations, auth, pendingCleanup } = vi.hoisted(() => ({ creations: vi.fn(), auth: vi.fn(), pendingCleanup: vi.fn() }));
 vi.mock("../../lib/auth", () => ({ requireCompleteProfile: auth }));
-vi.mock("../../lib/captions", () => ({ getCreations: creations }));
+vi.mock("../../lib/captions", () => ({ getCreations: creations, hasPendingPhotoCleanup: pendingCleanup }));
 vi.mock("../components/app-shell", () => ({ default: ({ children }: { children: React.ReactNode }) => <div>{children}</div> }));
-vi.mock("../components/creation-controls", () => ({ default: () => <button>Delete controls</button> }));
+vi.mock("../components/creation-controls", () => ({ default: ({ id }: { id?: string }) => <button>{id ? "Delete controls" : "Retry pending photo cleanup"}</button> }));
 import Creations from "./page";
 const rows = [
  { id: "draft", status: "draft", caption: "The draft caption", photo_url: "/draft.jpg", created_at: "2026-10-15T12:00:00Z", style: "Brainrot" },
  { id: "published", status: "published", caption: "The published caption", photo_url: "/api/meme-image/published", created_at: "2026-10-14T12:00:00Z", published_at: "2026-10-15T12:00:00Z", style: "Brainrot", rendered_path: "rendered.jpg" },
 ];
-beforeEach(() => { cleanup(); vi.clearAllMocks(); auth.mockResolvedValue({ supabase: "session", user: { id: "owner" } }); creations.mockResolvedValue(rows); });
+beforeEach(() => { cleanup(); vi.clearAllMocks(); auth.mockResolvedValue({ supabase: "session", user: { id: "owner" } }); creations.mockResolvedValue(rows); pendingCleanup.mockResolvedValue(false); });
 it("shows accurate totals and filters drafts without losing the published count", async () => {
  render(await Creations({ searchParams: Promise.resolve({ status: "draft" }) }));
  expect(creations).toHaveBeenCalledWith("session", "owner");
@@ -49,4 +49,12 @@ it("shows the meme and caption without place or style labels", async () => {
  expect(screen.getByRole("img", { name: "The published caption" })).toHaveAttribute("src", "/api/meme-image/published");
  expect(screen.queryByText("NYC")).not.toBeInTheDocument();
  expect(screen.queryByText("New York City")).not.toBeInTheDocument();
+});
+
+it("only offers cleanup retry when files remain pending", async () => {
+ render(await Creations({ searchParams: Promise.resolve({}) }));
+ expect(screen.queryByRole("button", { name: "Retry pending photo cleanup" })).not.toBeInTheDocument();
+ cleanup(); pendingCleanup.mockResolvedValue(true);
+ render(await Creations({ searchParams: Promise.resolve({}) }));
+ expect(screen.getByRole("button", { name: "Retry pending photo cleanup" })).toBeInTheDocument();
 });

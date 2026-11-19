@@ -6,7 +6,7 @@ import { ArrowSquareOut } from "@phosphor-icons/react/dist/ssr/ArrowSquareOut";
 import { Plus } from "@phosphor-icons/react/dist/ssr/Plus";
 import { Stack } from "@phosphor-icons/react/dist/ssr/Stack";
 import { requireCompleteProfile } from "../../lib/auth";
-import { getCreations } from "../../lib/captions";
+import { getCreations, hasPendingPhotoCleanup } from "../../lib/captions";
 import AppShell from "../components/app-shell";
 import CreationControls from "../components/creation-controls";
 import MemeMedia from "../components/meme-media";
@@ -15,6 +15,7 @@ import styles from "./creations.module.css";
 export default async function Creations({ searchParams }: { searchParams: Promise<{ status?: string | string[] }> }) {
  const { supabase, user } = await requireCompleteProfile();
  const { status } = await searchParams;
+ const pendingCleanup = await hasPendingPhotoCleanup(supabase, user.id);
  const filter = status === "draft" || status === "published" ? status : "all";
  let failed = false; let rows: Awaited<ReturnType<typeof getCreations>> = [];
  try { rows = await getCreations(supabase, user.id); } catch { failed = true; }
@@ -26,7 +27,7 @@ export default async function Creations({ searchParams }: { searchParams: Promis
   <header className={styles.heading}><div><p className="overline">YOUR CORNER OF THE INTERNET</p><h1>My creations<span>.</span></h1><p className={styles.intro}>Half-baked ideas. Fully cooked memes. All yours.</p></div><Link className="button" href="/create"><Plus size={18}/>New meme</Link></header>
   {failed ? <section className="state-panel" role="alert"><h2>Your creations couldn’t be loaded.</h2><p>Please try again to see your saved work.</p><Link className="secondary-button" href="/creations">Try again</Link></section> : <>
    <div className={styles.toolbar}><nav className={styles.filters} aria-label="Filter your creations">{filters.map(item => <Link key={item.key} href={item.key === "all" ? "/creations" : `/creations?status=${item.key}`} aria-current={filter === item.key ? "page" : undefined}>{item.label}{" "}<span>{item.count}</span></Link>)}</nav><p className={styles.privacy}>Drafts stay private until you publish.</p></div>
-   {!visible.length ? <section className={styles.empty}><Stack size={38} weight="thin"/><p className="overline">{rows.length ? "ROOM FOR MORE" : "A BLANK CANVAS"}</p><h2>{filter === "published" ? "Your audience can wait." : filter === "draft" ? "No drafts on the back burner." : "Your first meme starts here."}</h2><p>{filter === "published" ? "Pick a caption you love and publish it when you’re ready." : "Start with a photo. Find the caption. Make it yours."}</p><Link className="button" href={filter === "published" && drafts ? "/creations?status=draft" : "/create"}>{filter === "published" && drafts ? "Browse your drafts" : "Create a meme"}<ArrowUpRight size={17}/></Link></section> : <section className={styles.grid} aria-label="Your creations">{visible.map(row => {
+   {!visible.length ? <section className={styles.empty}><Stack size={38} weight="thin"/><p className="overline">{rows.length ? "ROOM FOR MORE" : "A BLANK CANVAS"}</p><h2>{filter === "published" ? "Your audience can wait." : filter === "draft" ? "No drafts on the back burner." : "Your first meme starts here."}</h2><p>{filter === "published" ? "Pick a caption you love and publish it when you’re ready." : "Start with a photo. Find the caption. Make it yours."}</p><Link className="button" href={filter === "published" && drafts ? "/creations?status=draft" : "/create"}>{filter === "published" && drafts ? "Browse your drafts" : "Create a meme"}{filter === "published" && drafts ? <ArrowUpRight size={17} aria-hidden="true"/> : <Plus size={20} weight="bold" aria-hidden="true"/>}</Link></section> : <section className={styles.grid} aria-label="Your creations">{visible.map(row => {
     const draft = row.status === "draft";
     const title = row.caption || (draft ? "A good caption is still cooking." : "Your published meme.");
     const destination = draft ? `/creations/${row.id}` : `/meme/${row.id}`;
@@ -42,6 +43,6 @@ export default async function Creations({ searchParams }: { searchParams: Promis
     </article>;
    })}</section>}
   </>}
-  <footer className={styles.footer}><p>Your ideas, from first draft to final post.</p><CreationControls/></footer>
+  <footer className={styles.footer}><p>Your ideas, from first draft to final post.</p>{pendingCleanup && <CreationControls/>}</footer>
  </main></AppShell>;
 }

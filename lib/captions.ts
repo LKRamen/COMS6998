@@ -38,6 +38,12 @@ export async function getAllowance(client: Client): Promise<Allowance> {
  if (error) throw new Error("Your generation allowance could not be loaded.");
  return data as Allowance;
 }
+export async function hasPendingPhotoCleanup(client: Client, userId: string): Promise<boolean> {
+ const { data, error } = await client.from("photo_cleanup_requests").select("photo_path").eq("creator_id", userId).limit(1);
+ if (error) return false;
+ return Boolean(data?.length);
+}
+
 export async function retryPhotoCleanup(client: Client, userId: string): Promise<number> {
  const { data, error } = await client.from("photo_cleanup_requests").select("photo_path").eq("creator_id", userId);
  if (error) throw new Error("Photo cleanup could not be checked.");

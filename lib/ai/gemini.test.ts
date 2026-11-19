@@ -66,4 +66,14 @@ describe("Gemini captions", () => {
   expect((await result).error).toHaveProperty("message", expect.stringContaining("timed out"));
   expect(fetcher).toHaveBeenCalledOnce();
  });
+ it("correlates failed attempts without exposing request secrets", async () => {
+  vi.stubEnv("GEMINI_API_KEY", "PRIVATE_KEY"); vi.stubEnv("GEMINI_MODEL", "test-model");
+  const log = vi.spyOn(console, "info").mockImplementation(() => {});
+  vi.stubGlobal("fetch", vi.fn().mockRejectedValue(Object.assign(new Error("PRIVATE_PROVIDER_ERROR"), { cause: { code: "ECONNRESET" } })));
+  await expect(generateCaptions({ jobId: "46cbac00-7a45-4a8d-b671-805add3fa50f", image: Buffer.from("PRIVATE_IMAGE"), systemPrompt: "PRIVATE_SYSTEM", userPrompt: "PRIVATE_USER" })).rejects.toThrow("could not connect");
+  const records = log.mock.calls.map(([line]) => JSON.parse(line));
+  expect(records.at(-1)).toMatchObject({ event: "request_failed", attempt: 1, jobId: "46cbac00-7a45-4a8d-b671-805add3fa50f", failure: "network", networkCode: "ECONNRESET" });
+  expect(JSON.stringify(records)).not.toContain("PRIVATE");
+ });
+
 });
