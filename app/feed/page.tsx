@@ -9,6 +9,6 @@ export default async function Feed() {
  try { const client = await createClient(); const [auth, memes] = await Promise.all([client.auth.getUser(), discover(client, { sort: "swipe" })]); signedIn = Boolean(auth.data.user); posts = memes; } catch { failed = true; }
  if (posts[0]) preload(`${posts[0].photo_url}?source=1`, { as: "image", fetchPriority: "high" });
  return <AppShell signedIn={signedIn} current="feed"><main className="feed-page"><h1 className="sr-only">Meme feed</h1>
-  {failed ? <section className="state-panel" role="alert"><h2>A brief interruption.</h2><p>Memes couldn’t be loaded. Refresh the page to try again.</p></section> : <SwipeDeck initialPosts={posts} signedIn={signedIn}/>}
+  {failed ? <section className="state-panel" role="alert"><h2>Memes couldn&apos;t load. Try refreshing.</h2><p>Memes couldn’t be loaded. Refresh the page to try again.</p></section> : <SwipeDeck initialPosts={posts} signedIn={signedIn}/>}
  </main></AppShell>;
 }

@@ -11,7 +11,7 @@ describe("Quip public landing", () => {
  afterEach(() => { cleanup(); vi.clearAllMocks(); });
  it("explains creation and discovery without inventing content", async () => {
   discover.mockResolvedValue([]); getUser.mockResolvedValue({ data: { user: null } }); render(await Home());
-  expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Your brain.Off duty.");
+  expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Make photosinto memes.");
   expect(screen.getByRole("link", { name: "Start swiping" })).toHaveAttribute("href", "/feed");
   expect(screen.getAllByRole("link", { name: /Create with AI/ }).every(link => link.getAttribute("href") === "/login")).toBe(true);
  });

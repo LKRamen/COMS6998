@@ -1,7 +1,7 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({ profile: vi.fn(), redirect: vi.fn((path: string) => { throw new Error(`redirect:${path}`); }) }));
-vi.mock("next/navigation", () => ({ redirect: mocks.redirect }));
+vi.mock("next/navigation", () => ({ redirect: mocks.redirect, usePathname: () => "/onboarding" }));
 vi.mock("../../lib/auth", async () => ({ ...(await vi.importActual<typeof import("../../lib/auth")>("../../lib/auth")), requireUser:async()=>({user:{id:"owner",user_metadata:{full_name:"Ada Lovelace"}},supabase:{}}),readProfile:mocks.profile }));
 vi.mock("./actions", () => ({ finishOnboarding: vi.fn() }));
 vi.mock("../auth/actions", () => ({ signOut: vi.fn() }));
