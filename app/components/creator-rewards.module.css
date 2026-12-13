@@ -1,0 +1,23 @@
+.card,.challenge{position:relative;background:var(--surface);color:var(--ink);border:1px solid var(--selection-border);border-radius:18px;margin:0 auto 20px;padding:20px;font-size:15px;line-height:1.45;overflow:hidden}
+.challenge,.level{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.challenge{max-width:760px;padding:10px 16px;margin-bottom:12px}
+.challenge svg,.earned svg,.card a,.challenge a{color:var(--accent)}
+.challenge a{margin-left:auto;font-weight:700}
+.challenge button{background:none;border:0;color:var(--muted);font-size:22px;cursor:pointer;min-width:36px;min-height:36px}
+.card small,.challenge small{display:block;font-size:13px;color:var(--muted)}
+.card h2{font-size:19px;margin:0}
+.level{margin:12px 0}
+.level progress{flex:1;min-width:110px;max-width:100%;height:12px;accent-color:var(--accent)}
+.card ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(136px,1fr));gap:8px;padding:0;margin:16px 0;list-style:none}
+.card li{background:var(--raised);padding:13px;border-radius:12px;color:var(--muted);display:grid;gap:4px}
+.card li.earned{background:var(--selection-bg);color:var(--ink)}
+.card summary{cursor:pointer;color:var(--accent);width:fit-content}
+.card p{margin:8px 0 0}
+.confetti{position:absolute;inset:0;pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+.confetti i{position:absolute;top:-16px;width:6px;height:11px;background:#96bcff;animation:fall 1.15s ease-in forwards}
+.confetti i:nth-child(3n){background:#ffe07c}
+.confetti i:nth-child(3n+1){background:#fa96bb}
+@keyframes fall{to{transform:translate(-12px,210px) rotate(440deg);opacity:0}}
+}
+@media(max-width:560px){.challenge{padding:9px 12px;gap:4px 10px}.challenge a{width:100%;margin-left:34px}.challenge button{position:absolute;top:6px;right:4px}.challenge div{padding-right:28px}.card{padding:14px}.card ul{grid-template-columns:1fr 1fr}.card li{font-size:14px;padding:10px}}

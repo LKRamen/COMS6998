@@ -7,6 +7,9 @@ vi.mock("../../lib/auth", async () => ({
   from: () => ({ select: () => ({ eq: () => ({ maybeSingle: read }) }) }),
  } }),
 }));
+vi.mock("../../lib/memes", () => ({
+ publicCreator: async () => ({ id: "owner", memes: 2, upvotes: 2 }),
+}));
 vi.mock("../auth/actions", () => ({ signOut: vi.fn() }));
 vi.mock("./creator-actions", () => ({ saveCreatorProfile: vi.fn() }));
 import ProfileSettings from "./page";
@@ -23,6 +26,7 @@ it("does not erase a personally chosen username that starts with user_", async (
  read.mockResolvedValue({ data: { username: "user_experience", display_name: "Sam", username_claimed: true }, error: null });
  render(await ProfileSettings({ searchParams: Promise.resolve({}) }));
  expect(screen.getByRole("textbox", { name: /^Username/ })).toHaveValue("user_experience");
+ expect(screen.getByText("Level 2 · 100 XP")).toBeInTheDocument();
  expect(screen.getByRole("button", { name: "Save changes" })).toBeInTheDocument();
 });
 it("lets a new account choose its own handle without an assigned UUID username", async () => {
