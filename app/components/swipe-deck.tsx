@@ -29,7 +29,7 @@ const SwipeCard = forwardRef<CardHandle, { post: Meme; active: boolean; pending:
   <div className="swipe-card-image"><MemeMedia src={`${post.photo_url}?source=1`} caption={post.text} eager fetchPriority={active ? "high" : "low"}/>
    <motion.div className="reaction-stamp positive" style={{ opacity: positive }}>IT HITS</motion.div><motion.div className="reaction-stamp negative" style={{ opacity: negative }}>NOT IT</motion.div>
   </div>
-  <div className="swipe-card-meta" onPointerDown={event => event.stopPropagation()}><CreatorLink username={post.username} name={post.author_name} avatar={post.avatar_path}/><div className="swipe-card-tools"><span className="style-tag"><Sparkle size={12}/>{post.style}</span><ShareButton path={`/meme/${post.id}`}/><PostMenu postId={post.id} username={post.username}/></div></div>
+  <div className="swipe-card-meta" onPointerDown={event => event.stopPropagation()}><CreatorLink badge={post.featuredBadge} username={post.username} name={post.author_name} avatar={post.avatar_path}/><div className="swipe-card-tools"><span className="style-tag"><Sparkle size={12}/>{post.style}</span><ShareButton path={`/meme/${post.id}`}/><PostMenu postId={post.id} username={post.username}/></div></div>
  </motion.article>;
 });
 

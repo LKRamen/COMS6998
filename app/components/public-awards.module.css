@@ -1,0 +1,19 @@
+.byline,.mark,.head,.panel h2,.shelf li,.ranks a{display:flex;align-items:center;gap:7px;min-width:0}
+.byline{min-width:0}
+.byline small{min-width:0;flex:0 1 auto}
+.mark,.panel svg,.ranks b{color:#ffcf77;flex:none}
+.mark{font-size:11px;font-weight:700;gap:3px;white-space:nowrap}
+@media(max-width:800px){.mark span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+:global(.gallery-card) .mark span{display:none}
+.panel{padding:18px 20px;margin:18px 0 24px;border:1px solid var(--line,#36363c);border-radius:18px;background:var(--surface);color:var(--ink)}
+.head{justify-content:space-between;flex-wrap:wrap}
+.panel h2{font-size:18px;margin:0;letter-spacing:-.4px}
+.head span,.panel p,.panel small{color:var(--muted);font-size:13px;line-height:1.45}
+.panel small,.panel strong{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.shelf,.ranks{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px;padding:0;margin:14px 0 0}
+.shelf li,.ranks a{padding:11px 12px;background:var(--raised);border-radius:12px;gap:10px;font-size:14px}
+.ranks li,.ranks a span,.shelf span{min-width:0}
+.ranks a:hover,.ranks a:focus-visible{background:var(--selection-bg);outline:2px solid var(--accent)}
+.ranks a span:last-child{margin-left:auto;color:var(--accent);font-weight:600;white-space:nowrap;flex:none;font-size:13px}
+.ranks b{font-size:17px}
+@media(max-width:600px){.panel{padding:14px}.ranks,.shelf{gap:6px}.ranks a,.shelf li{padding:8px 10px}.head span{font-size:12px}}
